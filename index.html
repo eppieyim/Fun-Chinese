@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探｜小四中文微閱讀養成遊戲</title>
+  <title>寵物閱讀小偵探 V2.1｜P4–P5 中文微閱讀電子寵物</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans TC for crisp Traditional Chinese -->
+  <!-- Google Fonts: Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -15,23 +15,13 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            cream: '#FFF9F0',
-            skysoft: '#EBF6FF',
-            mint: '#22C55E',
-            sunny: '#F59E0B',
-            berry: '#6366F1',
-            coral: '#F97316',
-          },
+          fontFamily: { sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'] },
           boxShadow: {
-            'chunky': '0 4px 0 rgba(15, 23, 42, 0.12)',
-            'chunky-blue': '0 4px 0 #1D4ED8',
-            'chunky-green': '0 4px 0 #15803D',
+            'chunky-indigo': '0 4px 0 #3730A3',
+            'chunky-emerald': '0 4px 0 #047857',
             'chunky-amber': '0 4px 0 #B45309',
-            'chunky-indigo': '0 4px 0 #4338CA',
+            'chunky-sky': '0 4px 0 #0369A1',
+            'chunky-rose': '0 4px 0 #BE123C',
           }
         }
       }
@@ -41,425 +31,368 @@
   <style>
     body {
       font-family: 'Noto Sans TC', system-ui, sans-serif;
-      background: linear-gradient(160deg, #E0F2FE 0%, #FFF9F0 48%, #FEF3C7 100%);
+      background: linear-gradient(155deg, #E0F2FE 0%, #FFFBEB 50%, #F1F5F9 100%);
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* Chunky game button press effect */
-    .btn-game {
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .btn-game:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15) !important;
-    }
+    .btn-game { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .btn-game:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15) !important; }
 
-    /* Pet SVG Animations */
+    /* Pet Animations */
     @keyframes petBreathe {
       0%, 100% { transform: translateY(0) scale(1, 1); }
       50% { transform: translateY(-4px) scale(1.02, 0.98); }
     }
+    @keyframes petSlowBreathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(2px) scale(0.99, 0.98); }
+    }
     @keyframes petBounce {
       0%, 100% { transform: translateY(0) scale(1); }
-      30% { transform: translateY(-18px) scale(1.06, 0.95); }
-      60% { transform: translateY(0) scale(0.96, 1.05); }
-      80% { transform: translateY(-7px) scale(1.02, 0.98); }
+      30% { transform: translateY(-20px) scale(1.06, 0.94); }
+      60% { transform: translateY(0) scale(0.95, 1.05); }
+      80% { transform: translateY(-8px) scale(1.02, 0.98); }
     }
-    @keyframes petBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.1); }
+    @keyframes petShiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    @keyframes flyBuzz {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(8px, -6px); }
+      50% { transform: translate(14px, 4px); }
+      75% { transform: translate(-4px, -4px); }
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-54px) scale(1.25); }
+      100% { opacity: 0; transform: translateY(-56px) scale(1.25); }
     }
     @keyframes gentlePop {
-      0% { transform: scale(0.92); opacity: 0; }
+      0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
-    .pet-idle {
-      animation: petBreathe 3.2s ease-in-out infinite;
-      transform-origin: center bottom;
-    }
-    .pet-happy {
-      animation: petBounce 0.65s ease-in-out;
-      transform-origin: center bottom;
-    }
-    .pet-eye {
-      animation: petBlink 4.2s infinite;
-      transform-origin: center center;
-      transform-box: fill-box;
-    }
-    .floating-fx {
-      position: absolute;
-      pointer-events: none;
-      font-weight: 900;
-      animation: floatUp 1.05s ease-out forwards;
-      z-index: 30;
-    }
-    .modal-pop {
-      animation: gentlePop 0.22s ease-out;
-    }
+    .pet-state-great { animation: petBreathe 2.8s ease-in-out infinite; transform-origin: center bottom; }
+    .pet-state-hungry { animation: petSlowBreathe 4s ease-in-out infinite; transform-origin: center bottom; }
+    .pet-state-thin { animation: petSlowBreathe 4.8s ease-in-out infinite; transform-origin: center bottom; filter: saturate(0.65) brightness(0.95); }
+    .pet-state-critical { animation: petShiver 2.5s ease-in-out infinite; transform-origin: center bottom; filter: saturate(0.35) brightness(0.84) contrast(1.05); }
+    .pet-happy-bounce { animation: petBounce 0.65s ease-in-out !important; transform-origin: center bottom; }
+    .fly-anim { animation: flyBuzz 1.8s ease-in-out infinite; }
+    .floating-fx { position: absolute; pointer-events: none; font-weight: 900; animation: floatUp 1.1s ease-out forwards; z-index: 30; }
+    .modal-pop { animation: gentlePop 0.2s ease-out; }
 
     /* Room Backgrounds */
-    .bg-room-default {
-      background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 58%, #FDE68A 58%, #FCD34D 100%);
-    }
-    .bg-room-space {
-      background: radial-gradient(circle at 20% 20%, #312E81 0%, #0F172A 65%, #1E293B 100%);
-    }
-    .bg-room-camp {
-      background: linear-gradient(180deg, #0EA5E9 0%, #7DD3FC 45%, #86EFAC 45%, #22C55E 100%);
-    }
-    .bg-room-gaming {
-      background: linear-gradient(135deg, #1E1B4B 0%, #3B0764 50%, #0F172A 100%);
-    }
+    .bg-room-office { background: linear-gradient(180deg, #FDE68A 0%, #FEF3C7 56%, #B45309 56%, #92400E 100%); }
+    .bg-room-space { background: radial-gradient(circle at 25% 20%, #3730A3 0%, #0F172A 65%, #1E293B 100%); }
+    .bg-room-camp { background: linear-gradient(180deg, #0284C7 0%, #7DD3FC 48%, #4ADE80 48%, #15803D 100%); }
+    .bg-room-gaming { background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 50%, #0F172A 100%); }
+    .room-dim-critical { filter: brightness(0.68) saturate(0.5); }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 99px; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- Toast Message Box (No alert()) -->
+  <!-- Toast Box -->
   <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden">
-    <div id="toast-content" class="px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold shadow-xl flex items-center gap-2 text-sm sm:text-base">
+    <div class="px-5 py-2.5 rounded-2xl bg-slate-900/95 text-white font-bold shadow-xl flex items-center gap-2 text-sm sm:text-base">
       <span id="toast-icon">✨</span>
-      <span id="toast-text">提示訊息</span>
+      <span id="toast-text">訊息</span>
     </div>
   </div>
 
-  <!-- App Container -->
-  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24">
+  <!-- Main App Wrapper -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 pb-20">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white/90 backdrop-blur rounded-3xl shadow-sm border-2 border-slate-100 p-3 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border-2 border-slate-100 p-3 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center text-2xl shadow-chunky-indigo">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center text-2xl shadow-chunky-indigo">
           🕵️
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-800 leading-tight">寵物閱讀小偵探</h1>
-          <p class="text-xs text-slate-500 font-medium">每日微閱讀・養出你的專屬拍檔</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">寵物閱讀小偵探</h1>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-black text-[10px]">V2.2</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">60 關 P4–P5 閱讀挑戰・養成你的專屬拍檔</p>
         </div>
       </div>
 
-      <!-- Resource Pills -->
       <div class="flex flex-wrap items-center gap-2">
-        <div class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-1.5 font-bold text-amber-700 text-sm">
+        <div class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-1.5 font-black text-amber-700 text-sm">
           <span>🪙</span><span id="hud-coins">0</span>
         </div>
-        <div class="px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-1.5 font-bold text-emerald-700 text-sm">
+        <div class="px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-1.5 font-black text-emerald-700 text-sm">
           <span>🍖</span><span id="hud-food">0</span>
         </div>
-        <div class="px-3 py-1.5 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-1.5 font-bold text-orange-700 text-sm" title="連勝天數">
+        <div class="px-3 py-1.5 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-1.5 font-black text-orange-700 text-sm">
           <span>🔥</span><span id="hud-streak">1</span><span class="text-xs font-medium">日</span>
         </div>
         <button onclick="openPetSelector(false)" class="btn-game px-3 py-1.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm flex items-center gap-1">
           <span>🐾</span><span class="hidden sm:inline">換拍檔</span>
         </button>
-        <button onclick="openParentLock()" class="btn-game px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center gap-1" title="家長後台">
+        <button onclick="openParentLock()" class="btn-game px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1">
           <span>🔒</span><span class="hidden sm:inline">家長後台</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Dashboard Grid -->
+    <!-- Main Grid -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-      <!-- Left Column: Virtual Pet Room (5 cols) -->
+      <!-- Left: Virtual Pet Stage -->
       <section class="lg:col-span-5 flex flex-col gap-4">
         <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 overflow-hidden">
 
-          <!-- Pet Stage / Room -->
-          <div id="pet-room" class="bg-room-default relative h-72 sm:h-80 flex flex-col items-center justify-end pb-5 transition-all duration-500 overflow-hidden select-none cursor-pointer" onclick="interactPet('pet')">
-            <!-- Decorative Background SVG Layer -->
+          <!-- Stage -->
+          <div id="pet-room" class="bg-room-office relative h-72 sm:h-80 flex flex-col items-center justify-end pb-4 transition-all duration-500 overflow-hidden select-none cursor-pointer" onclick="interactPet('pet')">
             <div id="room-bg-decor" class="absolute inset-0 pointer-events-none"></div>
 
-            <!-- Level Badge -->
-            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-1.5 z-10">
-              <span class="text-amber-500 font-black text-sm">Lv.<span id="pet-level">1</span></span>
+            <!-- SOS Critical Badge -->
+            <div id="critical-badge" class="hidden absolute top-14 left-3 z-20 px-3 py-1 rounded-xl bg-rose-600 text-white font-black text-xs animate-pulse shadow-lg border border-rose-300">
+              🆘 急需救援！快啲做 1 關救返佢！
+            </div>
+
+            <!-- Level & Name -->
+            <div class="absolute top-3 left-3 bg-white/95 backdrop-blur px-3 py-1 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-1.5 z-10">
+              <span class="text-indigo-600 font-black text-sm">Lv.<span id="pet-level">1</span></span>
               <span class="text-slate-300">|</span>
-              <span id="pet-name-badge" class="font-black text-slate-700 text-sm">波波</span>
+              <span id="pet-name-badge" class="font-black text-slate-800 text-sm">阿柴</span>
+            </div>
+
+            <!-- Condition Pill -->
+            <div id="condition-pill" class="absolute top-3 right-3 px-2.5 py-1 rounded-2xl font-black text-xs z-10 shadow-sm border">
+              🌟 滿血型格
             </div>
 
             <!-- Speech Bubble -->
-            <div id="pet-speech" class="absolute top-3 right-3 max-w-[58%] bg-white/95 backdrop-blur px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 z-10">
-              今日一齊做偵探任務啦！
+            <div id="pet-speech" class="absolute top-12 right-3 max-w-[60%] bg-white/95 backdrop-blur px-3 py-1.5 rounded-2xl rounded-tr-sm shadow-sm border border-slate-200 text-xs font-bold text-slate-700 z-10">
+              今日準備好查案未？
             </div>
 
             <!-- Interactive SVG Pet -->
-            <div id="pet-avatar-wrap" class="relative z-10 w-44 h-44 sm:w-52 sm:h-52 flex items-end justify-center pet-idle">
-              <!-- SVG injected by JS -->
+            <div id="pet-avatar-wrap" class="relative z-10 w-48 h-48 sm:w-56 sm:h-56 flex items-end justify-center pet-state-great">
+              <!-- SVG rendered by JS -->
             </div>
 
-            <!-- Floating FX Container -->
             <div id="fx-layer" class="absolute inset-0 pointer-events-none z-20"></div>
           </div>
 
-          <!-- Stats Bars -->
+          <!-- Stats & Actions -->
           <div class="p-4 sm:p-5 space-y-3">
             <div>
               <div class="flex justify-between text-xs font-bold mb-1">
                 <span class="text-orange-600">🍖 飽肚度</span>
-                <span id="stat-hunger-text" class="text-slate-600">80%</span>
+                <span id="stat-hunger-text" class="text-slate-600">90%</span>
               </div>
               <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="stat-hunger-bar" class="h-full bg-gradient-to-r from-orange-400 to-amber-400 rounded-full transition-all duration-300" style="width: 80%"></div>
+                <div id="stat-hunger-bar" class="h-full bg-gradient-to-r from-orange-400 to-amber-400 rounded-full transition-all duration-300" style="width:90%"></div>
               </div>
             </div>
-
             <div>
               <div class="flex justify-between text-xs font-bold mb-1">
                 <span class="text-pink-600">💖 開心值</span>
-                <span id="stat-happy-text" class="text-slate-600">85%</span>
+                <span id="stat-happy-text" class="text-slate-600">90%</span>
               </div>
               <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="stat-happy-bar" class="h-full bg-gradient-to-r from-pink-400 to-rose-400 rounded-full transition-all duration-300" style="width: 85%"></div>
+                <div id="stat-happy-bar" class="h-full bg-gradient-to-r from-pink-400 to-rose-400 rounded-full transition-all duration-300" style="width:90%"></div>
               </div>
             </div>
-
             <div>
               <div class="flex justify-between text-xs font-bold mb-1">
                 <span class="text-indigo-600">⭐ 經驗值 (EXP)</span>
                 <span id="stat-exp-text" class="text-slate-600">0 / 100</span>
               </div>
               <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div id="stat-exp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                <div id="stat-exp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
               </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="grid grid-cols-3 gap-2.5 pt-2">
-              <button onclick="interactPet('feed')" class="btn-game bg-amber-400 hover:bg-amber-500 text-amber-950 font-black py-2.5 rounded-2xl shadow-chunky-amber flex flex-col items-center justify-center text-xs sm:text-sm">
-                <span class="text-lg leading-none mb-0.5">🍖</span>
-                <span>餵食 (1糧)</span>
+              <button onclick="interactPet('feed')" class="btn-game bg-amber-400 hover:bg-amber-500 text-amber-950 font-black py-2.5 rounded-2xl shadow-chunky-amber flex flex-col items-center text-xs sm:text-sm">
+                <span class="text-lg leading-none mb-0.5">🍖</span><span>餵食 (1糧)</span>
               </button>
-              <button onclick="interactPet('play')" class="btn-game bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2.5 rounded-2xl shadow-chunky-green flex flex-col items-center justify-center text-xs sm:text-sm">
-                <span class="text-lg leading-none mb-0.5">🎾</span>
-                <span>玩耍</span>
+              <button onclick="interactPet('play')" class="btn-game bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2.5 rounded-2xl shadow-chunky-emerald flex flex-col items-center text-xs sm:text-sm">
+                <span class="text-lg leading-none mb-0.5">🎾</span><span>玩耍</span>
               </button>
-              <button onclick="interactPet('clean')" class="btn-game bg-sky-500 hover:bg-sky-600 text-white font-black py-2.5 rounded-2xl shadow-chunky-blue flex flex-col items-center justify-center text-xs sm:text-sm">
-                <span class="text-lg leading-none mb-0.5">🛁</span>
-                <span>沖涼</span>
+              <button onclick="interactPet('clean')" class="btn-game bg-sky-500 hover:bg-sky-600 text-white font-black py-2.5 rounded-2xl shadow-chunky-sky flex flex-col items-center text-xs sm:text-sm">
+                <span class="text-lg leading-none mb-0.5">🛁</span><span>沖涼</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Quick Daily Progress Card -->
+        <!-- Daily Goal Card -->
         <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
-              🎯
-            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl">🎯</div>
             <div>
               <p class="font-black text-slate-800 text-sm sm:text-base">今日閱讀任務</p>
-              <p class="text-xs text-slate-500">每日完成 3 關可獲額外連勝獎勵</p>
+              <p class="text-xs text-slate-500">每日完成 3 關保持滿血狀態</p>
             </div>
           </div>
           <div class="text-right">
             <span id="daily-progress-text" class="text-xl font-black text-indigo-600">0/3</span>
             <div class="w-20 h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1">
-              <div id="daily-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              <div id="daily-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Right Column: Missions & Shop Tabs (7 cols) -->
+      <!-- Right: Missions & Shop -->
       <section class="lg:col-span-7 flex flex-col gap-4">
-
-        <!-- Tab Switcher -->
         <div class="bg-white p-1.5 rounded-3xl shadow-sm border-2 border-slate-100 flex gap-2">
           <button id="tab-btn-missions" onclick="switchTab('missions')" class="flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all bg-indigo-600 text-white shadow-sm">
-            📖 每日微閱讀任務
+            🗺️ 60 關閱讀地圖
           </button>
           <button id="tab-btn-shop" onclick="switchTab('shop')" class="flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
-            🛍️ 裝扮商店
+            🛍️ 裝備與補給站
           </button>
         </div>
 
-        <!-- Tab Content: Missions -->
+        <!-- Tab: Missions -->
         <div id="tab-missions" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button onclick="startCategoryMission('detective')" class="btn-game text-left bg-white hover:bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between h-full">
-              <div>
-                <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-2.5">🔍</div>
-                <h3 class="font-black text-slate-800 text-base">一分鐘小偵探</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">超短趣聞搵關鍵詞，輕鬆訓練細節理解！</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span id="count-detective">3 關</span>
-                <span>開始挑戰 →</span>
-              </div>
+          <!-- Category Filter Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="setCatFilter('detective')" id="cat-btn-detective" class="btn-game text-left p-3 rounded-2xl border-2 border-sky-300 bg-sky-50">
+              <div class="text-xl mb-1">🔍</div>
+              <div class="font-black text-slate-800 text-xs sm:text-sm">偵探推理</div>
+              <div class="text-[11px] font-bold text-sky-700" id="cat-prog-detective">0/15</div>
             </button>
-
-            <button onclick="startCategoryMission('logic')" class="btn-game text-left bg-white hover:bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between h-full">
-              <div>
-                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-2.5">🧩</div>
-                <h3 class="font-black text-slate-800 text-base">邏輯連線王</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">小四必學關聯詞同詞義配對，搞清句子邏輯。</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-600">
-                <span id="count-logic">3 關</span>
-                <span>開始挑戰 →</span>
-              </div>
+            <button onclick="setCatFilter('science')" id="cat-btn-science" class="btn-game text-left p-3 rounded-2xl border-2 border-slate-200 bg-white">
+              <div class="text-xl mb-1">🔬</div>
+              <div class="font-black text-slate-800 text-xs sm:text-sm">科普冷知識</div>
+              <div class="text-[11px] font-bold text-emerald-700" id="cat-prog-science">0/15</div>
             </button>
-
-            <button onclick="startCategoryMission('mind')" class="btn-game text-left bg-white hover:bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between h-full">
-              <div>
-                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-2.5">💡</div>
-                <h3 class="font-black text-slate-800 text-base">寵物心聲解謎</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">睇幾句寵物日記，估下佢想點，練推論同主旨。</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-600">
-                <span id="count-mind">3 關</span>
-                <span>開始挑戰 →</span>
-              </div>
+            <button onclick="setCatFilter('story')" id="cat-btn-story" class="btn-game text-left p-3 rounded-2xl border-2 border-slate-200 bg-white">
+              <div class="text-xl mb-1">📚</div>
+              <div class="font-black text-slate-800 text-xs sm:text-sm">校園與故事</div>
+              <div class="text-[11px] font-bold text-amber-700" id="cat-prog-story">0/15</div>
+            </button>
+            <button onclick="setCatFilter('logic')" id="cat-btn-logic" class="btn-game text-left p-3 rounded-2xl border-2 border-slate-200 bg-white">
+              <div class="text-xl mb-1">🧩</div>
+              <div class="font-black text-slate-800 text-xs sm:text-sm">進階語文邏輯</div>
+              <div class="text-[11px] font-bold text-purple-700" id="cat-prog-logic">0/15</div>
             </button>
           </div>
 
-          <!-- Mission List / Preview -->
+          <!-- Stage Grid -->
           <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
-                <span>📋</span> 全部關卡題庫
-              </h3>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600" id="total-questions-badge">共 9 關</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 id="stage-map-title" class="font-black text-slate-800 text-base">🔍 偵探推理（15 關）</h3>
+              <button onclick="startNextUncompleted()" class="btn-game px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-black text-xs shadow-chunky-indigo">
+                ▶ 隨機／下一關
+              </button>
             </div>
-            <div id="mission-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <div id="mission-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
               <!-- Populated by JS -->
             </div>
           </div>
         </div>
 
-        <!-- Tab Content: Shop -->
+        <!-- Tab: Shop -->
         <div id="tab-shop" class="hidden space-y-4">
-          <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-4">
+          <!-- Emergency Revive Meal -->
+          <div class="bg-gradient-to-r from-rose-50 to-amber-50 rounded-3xl border-2 border-rose-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="text-4xl">🍱</div>
               <div>
-                <h3 class="font-black text-slate-800 text-base">😎 酷炫配件</h3>
-                <p class="text-xs text-slate-500">完成閱讀任務賺金幣，即時幫拍檔換裝！</p>
+                <h3 class="font-black text-rose-900 text-base">特效營養餐（急救神器）</h3>
+                <p class="text-xs text-rose-700">如果拍檔變瘦或污糟，即時回復「滿血型格」狀態＋飽肚100%！</p>
               </div>
             </div>
-            <div id="shop-accessories" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <!-- Populated by JS -->
-            </div>
+            <button onclick="buyReviveMeal()" class="btn-game px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-sm shadow-chunky-rose">
+              🪙 50 購買
+            </button>
           </div>
 
+          <!-- Accessories -->
           <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-5">
-            <div class="mb-4">
-              <h3 class="font-black text-slate-800 text-base">🏠 主題房間背景</h3>
-              <p class="text-xs text-slate-500">解鎖專屬基地，換個心情繼續挑戰！</p>
-            </div>
-            <div id="shop-backgrounds" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <!-- Populated by JS -->
-            </div>
+            <h3 class="font-black text-slate-800 text-base mb-3">😎 型格裝備</h3>
+            <div id="shop-accessories" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Backgrounds -->
+          <div class="bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-5">
+            <h3 class="font-black text-slate-800 text-base mb-3">🏠 主題基地背景</h3>
+            <div id="shop-backgrounds" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           </div>
         </div>
-
       </section>
     </main>
   </div>
 
-  <!-- MODAL 1: Choose Pet & Name -->
-  <div id="modal-pet-select" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-    <div class="modal-pop bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-slate-100">
+  <!-- MODAL 1: Pet Selector -->
+  <div id="modal-pet-select" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-slate-100">
       <div class="text-center mb-4">
-        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black mb-2">歡迎來到閱讀小偵探！</span>
-        <h2 class="text-2xl font-black text-slate-800">揀一隻你最鍾意嘅拍檔</h2>
-        <p class="text-sm text-slate-500 mt-1">佢會陪住你每日挑戰短篇閱讀，一齊升級換裝！</p>
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black mb-2">V2.2 角色重製版</span>
+        <h2 class="text-2xl font-black text-slate-800">揀選你嘅偵探拍檔</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">記得每日做任務照顧佢，唔係佢會變瘦同污糟㗎！</p>
       </div>
-
-      <div id="pet-choice-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-        <!-- Populated by JS -->
+      <div id="pet-choice-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4"></div>
+      <div class="mb-4">
+        <label class="block text-sm font-black text-slate-700 mb-1">幫佢改名：</label>
+        <input id="pet-name-input" type="text" maxlength="10" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-bold text-slate-800" />
       </div>
-
-      <div class="mb-5">
-        <label for="pet-name-input" class="block text-sm font-black text-slate-700 mb-1.5">幫佢改個型格名：</label>
-        <input id="pet-name-input" type="text" maxlength="10" placeholder="例如：波波、奶昔、豆豆" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 text-base" />
-      </div>
-
       <div class="flex gap-2">
         <button id="pet-cancel-btn" onclick="closePetSelector()" class="hidden btn-game px-4 py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">取消</button>
-        <button onclick="confirmPetSelection()" class="flex-1 btn-game py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow-chunky-indigo">
-          出發！開始冒險 🚀
-        </button>
+        <button onclick="confirmPetSelection()" class="flex-1 btn-game py-3 rounded-2xl bg-indigo-600 text-white font-black text-base shadow-chunky-indigo">出發！開始 60 關挑戰 🚀</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: Reading Mission Quiz -->
-  <div id="modal-quiz" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <!-- MODAL 2: Quiz Modal -->
+  <div id="modal-quiz" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-slate-100 overflow-hidden my-auto">
-      <!-- Quiz Header -->
       <div class="bg-gradient-to-r from-indigo-600 to-sky-500 text-white p-4 sm:px-6 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="quiz-cat-badge" class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-black">🔍 一分鐘小偵探</span>
-          <h2 id="quiz-title" class="font-black text-base sm:text-lg truncate">任務標題</h2>
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="quiz-cat-badge" class="shrink-0 px-2.5 py-1 rounded-xl bg-white/20 text-xs font-black">🔍 偵探推理</span>
+          <h2 id="quiz-title" class="font-black text-sm sm:text-lg truncate">標題</h2>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="toggleFontSize()" id="font-size-btn" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">
-            字體：中
-          </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="toggleFontSize()" id="font-size-btn" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">字體：中</button>
           <button onclick="closeQuiz()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-black flex items-center justify-center">✕</button>
         </div>
       </div>
 
-      <!-- Quiz Body -->
-      <div class="p-4 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-        <!-- Reading Passage Card -->
-        <div class="bg-amber-50/70 border-2 border-amber-200/80 rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-black text-amber-700 mb-2 flex items-center gap-1">
-            <span>📜</span> 案件線索／短文
-          </div>
-          <p id="quiz-passage" class="text-slate-800 leading-loose font-medium text-base">
-            短文內容...
-          </p>
+      <div class="p-4 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-black text-amber-700 mb-1.5">📜 閱讀材料</div>
+          <p id="quiz-passage" class="text-slate-800 leading-loose font-medium text-base"></p>
         </div>
-
-        <!-- Question Box -->
         <div class="bg-sky-50 border-l-4 border-sky-500 rounded-r-2xl px-4 py-3">
-          <p id="quiz-question" class="font-black text-slate-900 text-base sm:text-lg">
-            問題內容？
-          </p>
+          <p id="quiz-question" class="font-black text-slate-900 text-base sm:text-lg"></p>
         </div>
-
-        <!-- Options -->
-        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Feedback Box -->
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         <div id="quiz-feedback" class="hidden rounded-2xl p-4 border-2">
           <p id="quiz-feedback-title" class="font-black text-base mb-1"></p>
           <p id="quiz-feedback-text" class="text-sm leading-relaxed"></p>
           <div class="mt-3 flex justify-end gap-2">
             <button id="quiz-retry-btn" onclick="retryQuestion()" class="hidden btn-game px-4 py-2 rounded-xl bg-amber-400 text-amber-950 font-black text-sm">再試一次</button>
-            <button id="quiz-next-btn" onclick="closeQuiz()" class="hidden btn-game px-5 py-2 rounded-xl bg-emerald-500 text-white font-black text-sm shadow-chunky-green">收下獎勵 ✨</button>
+            <button id="quiz-next-btn" onclick="closeQuiz()" class="hidden btn-game px-5 py-2 rounded-xl bg-emerald-500 text-white font-black text-sm shadow-chunky-emerald">收下獎勵 ✨</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: Parent Math Lock -->
-  <div id="modal-parent-lock" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <!-- MODAL 3: Parent Lock -->
+  <div id="modal-parent-lock" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
     <div class="modal-pop bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
       <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-2xl mx-auto mb-3">🔒</div>
       <h3 class="text-lg font-black text-slate-800">家長專區驗證</h3>
       <p class="text-xs text-slate-500 mt-1 mb-4">請輸入簡單算式答案以進入後台</p>
-      <div class="text-2xl font-black text-indigo-600 mb-3" id="math-lock-q">12 × 3 = ?</div>
-      <input id="math-lock-input" type="number" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center font-black text-lg mb-4" placeholder="輸入答案" />
+      <div class="text-2xl font-black text-indigo-600 mb-3" id="math-lock-q">7 × 4 = ?</div>
+      <input id="math-lock-input" type="number" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center font-black text-lg mb-4" placeholder="答案" />
       <div class="flex gap-2">
         <button onclick="closeParentLock()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">取消</button>
         <button onclick="verifyParentLock()" class="flex-1 btn-game py-2.5 rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-chunky-indigo">進入</button>
@@ -468,26 +401,26 @@
   </div>
 
   <!-- MODAL 4: Parent Panel -->
-  <div id="modal-parent-panel" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div id="modal-parent-panel" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-slate-100 overflow-hidden my-auto">
-      <div class="bg-slate-800 text-white p-4 sm:px-6 flex items-center justify-between">
+      <div class="bg-slate-900 text-white p-4 sm:px-6 flex items-center justify-between">
         <div>
           <h2 class="font-black text-lg">👩‍👦 家長後台專區</h2>
-          <p class="text-xs text-slate-300">查看進度・自訂小四專屬閱讀題目</p>
+          <p class="text-xs text-slate-300">預覽衰減狀態・查看成績・新增自訂題目</p>
         </div>
         <button onclick="closeParentPanel()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 font-black flex items-center justify-center">✕</button>
       </div>
 
-      <div class="p-4 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-        <!-- Stats Summary -->
+      <div class="p-4 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Stats -->
         <div class="grid grid-cols-3 gap-3">
           <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-center">
-            <div class="text-2xl font-black text-sky-700" id="pstat-total">0</div>
-            <div class="text-xs font-bold text-sky-600">已完成題數</div>
+            <div class="text-2xl font-black text-sky-700" id="pstat-completed">0/60</div>
+            <div class="text-xs font-bold text-sky-600">已通關數</div>
           </div>
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
             <div class="text-2xl font-black text-emerald-700" id="pstat-accuracy">0%</div>
-            <div class="text-xs font-bold text-emerald-600">答對準確率</div>
+            <div class="text-xs font-bold text-emerald-600">首答準確率</div>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
             <div class="text-2xl font-black text-amber-700" id="pstat-streak">1日</div>
@@ -495,63 +428,52 @@
           </div>
         </div>
 
-        <!-- Add Custom Question Form -->
+        <!-- Condition Preview Controls -->
+        <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-4">
+          <h3 class="font-black text-indigo-900 text-sm mb-2">🎭 預覽寵物狀態（示範畀佢睇唔做任務會點）</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="simulateCondition('great')" class="btn-game py-2 rounded-xl bg-emerald-500 text-white font-black text-xs">🌟 滿血型格</button>
+            <button onclick="simulateCondition('hungry')" class="btn-game py-2 rounded-xl bg-amber-400 text-amber-950 font-black text-xs">😐 少少肚餓 (1日)</button>
+            <button onclick="simulateCondition('thin')" class="btn-game py-2 rounded-xl bg-orange-500 text-white font-black text-xs">🥺 變瘦頹廢 (2日)</button>
+            <button onclick="simulateCondition('critical')" class="btn-game py-2 rounded-xl bg-rose-600 text-white font-black text-xs">🆘 急需救援 (3日+)</button>
+          </div>
+        </div>
+
+        <!-- Add Custom Question -->
         <form onsubmit="addCustomQuestion(event)" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
-          <h3 class="font-black text-slate-800 text-sm sm:text-base">➕ 新增自訂閱讀題目</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">關卡標題</label>
-              <input id="cq-title" required placeholder="例如：失蹤的波鞋" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">任務類別</label>
-              <select id="cq-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="detective">🔍 一分鐘小偵探 (細節理解)</option>
-                <option value="logic">🧩 邏輯連線王 (關聯詞/詞義)</option>
-                <option value="mind">💡 寵物心聲解謎 (推論/主旨)</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">短文內容 (建議 50–100 字)</label>
-            <textarea id="cq-passage" required rows="3" placeholder="貼上學校課文節錄或趣聞短文..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">問題</label>
-            <input id="cq-question" required placeholder="例如：根據短文，為什麼……？" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
+          <h3 class="font-black text-slate-800 text-sm">➕ 新增自訂題目</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="cq-title" required placeholder="關卡標題" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <select id="cq-cat" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="detective">🔍 偵探推理</option>
+              <option value="science">🔬 科普冷知識</option>
+              <option value="story">📚 校園與故事</option>
+              <option value="logic">🧩 進階語文邏輯</option>
+            </select>
+          </div>
+          <textarea id="cq-passage" required rows="3" placeholder="貼上短文內容..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          <input id="cq-question" required placeholder="輸入問題..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="cq-opt0" required placeholder="選項 A" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="cq-opt1" required placeholder="選項 B" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="cq-opt2" required placeholder="選項 C" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="cq-opt3" required placeholder="選項 D" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">正確答案</label>
-              <select id="cq-answer" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="0">選項 A</option>
-                <option value="1">選項 B</option>
-                <option value="2">選項 C</option>
-                <option value="3">選項 D</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1">簡單解說（答啱後顯示）</label>
-              <input id="cq-explain" required placeholder="例如：文中第一句已經提到……" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="cq-answer" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="0">答案：A</option>
+              <option value="1">答案：B</option>
+              <option value="2">答案：C</option>
+              <option value="3">答案：D</option>
+            </select>
+            <input id="cq-explain" required placeholder="答啱解說" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
-          <button type="submit" class="btn-game w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-chunky-indigo">
-            儲存並加入題庫
-          </button>
+          <button type="submit" class="btn-game w-full py-2.5 rounded-xl bg-indigo-600 text-white font-black text-sm shadow-chunky-indigo">加入題庫</button>
         </form>
 
-        <!-- Custom Questions List & Reset -->
         <div class="flex items-center justify-between pt-2 border-t border-slate-200">
           <span class="text-xs font-bold text-slate-500">已新增自訂題目：<span id="custom-q-count">0</span> 題</span>
-          <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-200">
-            重設所有進度
-          </button>
+          <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-200">重設所有進度</button>
         </div>
       </div>
     </div>
@@ -559,162 +481,150 @@
 
   <script>
     /**********************************************************************
-     * 1. BUILT-IN DATA: PETS, SHOP ITEMS, & 9 P4 MICRO-READING QUESTIONS
+     * 1. PETS, SHOP & CATEGORY METADATA
      **********************************************************************/
     const PET_TYPES = {
-      dog: { id: 'dog', label: '狗狗', emoji: '🐶', defaultName: '波波' },
-      cat: { id: 'cat', label: '貓貓', emoji: '🐱', defaultName: '奶昔' },
-      rabbit: { id: 'rabbit', label: '兔仔', emoji: '🐰', defaultName: '豆豆' },
-      hamster: { id: 'hamster', label: '倉鼠', emoji: '🐹', defaultName: '小吉' }
+      dog: { id: 'dog', label: '柴犬偵探', defaultName: '阿柴' },
+      cat: { id: 'cat', label: '酷貓特工', defaultName: '黑影' },
+      rabbit: { id: 'rabbit', label: '探險兔', defaultName: '閃電' },
+      hamster: { id: 'hamster', label: '太空倉鼠', defaultName: '星仔' }
     };
 
     const SHOP_ACCESSORIES = [
-      { id: 'sunglasses', name: '型格太陽眼鏡', icon: '🕶️', price: 40, desc: '偵探出動必備！' },
-      { id: 'detective_hat', name: '福爾摩斯偵探帽', icon: '🕵️', price: 60, desc: '解謎成功率UP！' },
-      { id: 'cape', name: '超人披風', icon: '🦸', price: 80, desc: '全場最型拍檔！' }
+      { id: 'sunglasses', name: '型格黑超', icon: '🕶️', price: 40 },
+      { id: 'detective_hat', name: '偵探帽', icon: '🕵️', price: 60 },
+      { id: 'headphones', name: '電競耳機', icon: '🎧', price: 70 },
+      { id: 'cape', name: '超人披風', icon: '🦸', price: 90 }
     ];
 
     const SHOP_BACKGROUNDS = [
-      { id: 'default', name: '溫馨客廳', icon: '🏡', price: 0, cssClass: 'bg-room-default' },
+      { id: 'office', name: '偵探事務所', icon: '🔎', price: 0, cssClass: 'bg-room-office' },
       { id: 'space', name: '太空艙基地', icon: '🚀', price: 70, cssClass: 'bg-room-space' },
       { id: 'camp', name: '森林露營', icon: '⛺', price: 60, cssClass: 'bg-room-camp' },
       { id: 'gaming', name: '電競指揮室', icon: '🎮', price: 90, cssClass: 'bg-room-gaming' }
     ];
 
     const CATEGORY_META = {
-      detective: { label: '🔍 一分鐘小偵探', color: 'sky' },
-      logic: { label: '🧩 邏輯連線王', color: 'emerald' },
-      mind: { label: '💡 寵物心聲解謎', color: 'amber' }
+      detective: { label: '🔍 偵探推理', btnColor: 'sky' },
+      science: { label: '🔬 科普冷知識', btnColor: 'emerald' },
+      story: { label: '📚 校園與故事', btnColor: 'amber' },
+      logic: { label: '🧩 進階語文邏輯', btnColor: 'purple' }
     };
 
+    const CONDITION_META = {
+      great: { label: '🌟 滿血型格', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      hungry: { label: '😐 少少肚餓', cls: 'bg-amber-100 text-amber-800 border-amber-300' },
+      thin: { label: '🥺 變瘦頹廢', cls: 'bg-orange-100 text-orange-800 border-orange-300' },
+      critical: { label: '🆘 急需救援', cls: 'bg-rose-100 text-rose-800 border-rose-300' }
+    };
+
+    /**********************************************************************
+     * 2. FULL 60-QUESTION P4–P5 READING COMPREHENSION BANK
+     **********************************************************************/
     const BUILTIN_QUESTIONS = [
-      // Detective (細節理解 / 找關鍵詞)
-      {
-        id: 'd1',
-        category: 'detective',
-        title: '神秘失蹤的雞翼',
-        passage: '昨天傍晚，媽媽把一碟剛炸好的蜜汁雞翼放在餐桌上，轉身去廚房拿汽水。不到十秒鐘，碟子竟然空空如也！小杰立刻檢查現場：地下沒有雞骨頭，但沙發底露出一條沾滿蜜汁的小毛尾，旁邊還有一個空膠袋。',
-        question: '小杰最後在什麼地方發現了關鍵線索？',
-        options: ['餐桌下面', '沙發底', '廚房門口', '窗台旁邊'],
-        answer: 1,
-        explanation: '答啱喇！關鍵句係「但沙發底露出一條沾滿蜜汁的小毛尾」，一眼就捉到個為食小偷！'
-      },
-      {
-        id: 'd2',
-        category: 'detective',
-        title: '古怪發明家的鬧鐘',
-        passage: '陳博士發明了一款「防賴床鬧鐘」。只要早上七時一到，鬧鐘不但會大聲唱歌，還會在房間四周滾來滾去，甚至噴出淡淡的檸檬味霧氣。不過，它唯一的缺點是要先回答一條數學題才能關掉聲音。',
-        question: '如果要關掉這款「防賴床鬧鐘」，用家必須做什麼？',
-        options: ['拍打鬧鐘三下', '聞檸檬味霧氣', '回答一條數學題', '追到門口按掣'],
-        answer: 2,
-        explanation: '好眼力！文章最後一句話：「要先回答一條數學題才能關掉聲音」，小四偵探滿分！'
-      },
-      {
-        id: 'd3',
-        category: 'detective',
-        title: '巴士上的神秘雨傘',
-        passage: '今天下大雨，明仔坐巴士回家時，看見座位旁留下一把印有金色星星的藍色摺疊傘。車長檢查傘柄，發現上面貼著一張寫有「4A 班」的細小貼紙。原來剛才在圖書館站落車的小女生匆忙間忘記拿走了。',
-        question: '這把失蹤的雨傘有什麼特別的外觀特徵？',
-        options: ['印有金色星星的藍色傘', '印有小貓的黃色長傘', '全黑色的透明雨傘', '貼滿貼紙的紅色傘'],
-        answer: 0,
-        explanation: '準確無誤！文中寫明係「印有金色星星的藍色摺疊傘」，細心睇字好容易搵到。'
-      },
-      // Logic (關聯詞 / 詞義)
-      {
-        id: 'l1',
-        category: 'logic',
-        title: '關聯詞大挑戰 #1',
-        passage: '今天天文台懸掛了三號風球，而且外面不停下大雨。小明想了想，＿＿＿＿＿在家中悶悶地發呆，＿＿＿＿＿拿出積木拼砌一艘超級戰艦。',
-        question: '橫線上應該填入哪一組關聯詞最合適？',
-        options: ['因為……所以……', '雖然……但是……', '與其……不如……', '只要……就……'],
-        answer: 2,
-        explanation: '勁！「與其……不如……」用來比較兩件事，表示放棄前者（發呆），選擇後者（砌積木）。'
-      },
-      {
-        id: 'l2',
-        category: 'logic',
-        title: '關聯詞大挑戰 #2',
-        passage: '這隻新來的電子寵物＿＿＿＿＿會聽指令坐下和握手，＿＿＿＿＿還會在你完成閱讀任務時跳舞慶祝，真是聰明又可愛！',
-        question: '橫線上最適合填入哪一組關聯詞？',
-        options: ['雖然……但是……', '不但……而且……', '與其……不如……', '如果……就……'],
-        answer: 1,
-        explanation: '答對喇！「不但……而且……」係遞進關係，表示後面嘅動作比前面更進一步、更厲害。'
-      },
-      {
-        id: 'l3',
-        category: 'logic',
-        title: '詞語急轉彎',
-        passage: '籃球比賽只剩下最後十秒，我們隊還落後兩分。隊長大聲喊：「大家千萬不要氣餒，只要堅持到最後一刻，一定有機會反敗為勝！」',
-        question: '句子中「氣餒」這個詞語是什麼意思？',
-        options: ['非常生氣', '失去信心、垂頭喪氣', '覺得肚餓', '太過興奮'],
-        answer: 1,
-        explanation: '理解得非常好！隊長叫大家「不要氣餒，堅持到最後」，即係唔好失去信心放棄。'
-      },
-      // Mind (推論與主旨)
-      {
-        id: 'm1',
-        category: 'mind',
-        title: '寵物日記：門口的腳步聲',
-        passage: '「我坐在大門地毯上，耳朵豎得直直的。咦？不是這一個腳步聲，這個太重了。啊！對了，這個節奏又輕又快，還伴隨鎖匙叮噹作響！我的尾巴已經控制不住越搖越快了！」',
-        question: '從這段日記可以推論出，寵物當時的心情是怎樣的？',
-        options: ['非常害怕，想躲起來', '很期待和興奮，因為主人回家了', '很肚餓，想偷吃零食', '很無聊，準備去睡覺'],
-        answer: 1,
-        explanation: '你真係識睇寵物心聲！「耳朵豎得直直」同「尾巴越搖越快」都代表佢好興奮主人返屋企。'
-      },
-      {
-        id: 'm2',
-        category: 'mind',
-        title: '寵物日記：神秘的紙箱',
-        passage: '「主人今天買了一台超貴的新玩具，但我完全沒興趣。反而裝著玩具的那個棕色大紙箱，大小剛剛好讓我躲進去，裡面又黑又安全，簡直是我的五星級秘密基地！」',
-        question: '這段短文最主要想表達什麼意思？',
-        options: ['新玩具太貴了，不值得買', '寵物覺得紙箱比新玩具更吸引', '紙箱太小，應該立刻掉棄', '主人不懂得選擇玩具'],
-        answer: 1,
-        explanation: '主旨捉得超準！佢對貴玩具「完全沒興趣」，反而當紙箱係「五星級秘密基地」，好搞笑！'
-      },
-      {
-        id: 'm3',
-        category: 'mind',
-        title: '寵物日記：浴室大危機',
-        passage: '「糟了！我剛才聽到浴室傳來『嘩啦啦』的放水聲，主人手裡還拿著那條粉紅色的毛巾和一瓶香噴噴的泡沫。我決定立刻啟動隱身術，悄悄鑽進床底最深處！」',
-        question: '為什麼寵物要立刻鑽進床底躲起來？',
-        options: ['牠想跟主人玩捉迷藏', '牠發現主人準備幫牠沖涼', '牠把粉紅色毛巾弄破了', '牠想在床底找回玩具'],
-        answer: 1,
-        explanation: '推理滿分！「放水聲＋毛巾＋泡沫」就係沖涼三寶，難怪佢即刻啟動隱身術走佬！'
-      }
+      // ==================== 1. 偵探推理 (15 題) ====================
+      { id:'d1', category:'detective', title:'雨夜失蹤的古畫', passage:'博物館閉館後發生停電，五分鐘後恢復供電，一幅名畫卻不翼而飛。保安指出，當時唯一在場的只有清潔工陳伯。陳伯堅稱自己正在二樓拖地，但偵探發現名畫旁的窗戶緊閉，而地上卻有一串沾著乾泥的波鞋印，尺寸比陳伯所穿的膠鞋細很多。', question:'根據現場證據，偵探最合理的推論是什麼？', options:['陳伯在黑暗中偷偷搬走了名畫','有另一名穿波鞋的人曾經進入展廳','名畫是被強風從窗戶吹走的','保安自己把名畫藏了起來'], answer:1, explanation:'地上有「沾著乾泥的波鞋印」，而且尺寸與陳伯的膠鞋不符，證明展廳內曾有另一名穿波鞋的疑犯。' },
+      { id:'d2', category:'detective', title:'雪糕筒的秘密', passage:'小傑放學回家，把買來的朱古力雪糕筒放進雪櫃，轉身去沖涼。半小時後他打開雪櫃，發現雪糕不見了，只剩下空紙筒。弟弟坐在客廳說：「我一直都在寫功課，沒有去過廚房。」但小傑一看弟弟的嘴角，便忍不住笑了起來。', question:'小傑為什麼會看著弟弟的嘴角笑起來？', options:['弟弟寫功課的樣子很滑稽','弟弟嘴角沾了朱古力雪糕漬，露出了破綻','弟弟正在幫小傑打掃廚房','小傑其實根本沒有買雪糕'], answer:1, explanation:'典型的細節推理：弟弟口口聲聲說沒去廚房，但嘴角留下的痕跡暴露了他是偷吃雪糕的人。' },
+      { id:'d3', category:'detective', title:'冰塊的謊言', passage:'在炎熱的夏天，林先生報案說書房的鑽石不見了。他稱自己下午兩時離開書房時，把一杯剛倒滿的熱茶放在桌上。可是偵探在下午兩時二十分到達時，發現茶杯裡的茶卻是冰涼的，杯底還殘留著一小塊未完全融化的碎冰。', question:'這項發現直接揭露了林先生口供中的哪一個問題？', options:['他其實根本沒有鑽石','茶杯裡放的不是熱茶，他在時間或事件上說謊','書房的冷氣開得太強了','賊人幫他把茶放進了雪櫃'], answer:1, explanation:'剛倒滿的熱茶不可能在二十分鐘內結出碎冰，因此林先生所說的「熱茶」與現場事實完全矛盾。' },
+      { id:'d4', category:'detective', title:'沒有腳印的雪地', passage:'清晨下了一場大雪，屋外的草地蓋滿了厚厚的白雪。阿明早上打開大門，看見信箱裡塞著一封沒有貼郵票的信，信紙摸起來乾乾的。阿明四處張望，發現由大門通往信箱的雪地上竟然一個腳印也沒有。', question:'阿明最有可能得出哪一個結論？', options:['有人在大雪停下之後才偷偷送信來','這封信是在下大雪之前就放進信箱的','郵差懂得在雪地上飛行','阿明自己夢遊時放進去的'], answer:1, explanation:'如果是在下雪後送信，雪地上一定會留下腳印；沒有腳印代表信件早已在雪覆蓋前放好。' },
+      { id:'d5', category:'detective', title:'倒轉的時鐘', passage:'偵探在雜物房發現一張紙條，上面寫著：「集合時間是下午三點半，千萬別遲到。」但當阿軒準時在三點半到達時，卻發現所有人早在一小時前已經散去。後來他仔細一看，原來紙條上的文字是印在透明膠片上，而他剛才拿反了正反面。', question:'紙條拿反了可能導致什麼誤會？', options:['集合地點變成了天台','他把原本的「二點半」或數字看錯了時間','膠片上的字完全消失了','大家決定提早一天集合'], answer:1, explanation:'透明膠片拿反後，文字與數字的左右鏡像會讓人誤判原本的時間或指示。' },
+      { id:'d6', category:'detective', title:'濕透的領帶', passage:'今天萬里無雲，陽光普照。可是，剛走進辦公室的張經理，領帶和襯衫衣領卻完全濕透，還散發著一股淡淡的薄荷牙膏味。同事問他怎麼了，他急忙說：「剛才外面的太陽太猛烈，我流了很多汗。」', question:'根據細節判斷，張經理剛才最有可能發生了什麼事？', options:['他真的在街上跑了十公里','他匆忙洗漱時不小心把水和牙膏弄濕了衣服','他剛才在樓下游泳池游完泳','辦公室的天花板正在漏水'], answer:1, explanation:'汗水不會帶有薄荷牙膏味，因此可以推論張經理是在趕時間刷牙洗臉時弄濕的。' },
+      { id:'d7', category:'detective', title:'貓咪證人', passage:'王太太的珍珠頸鏈不見了，她懷疑是鄰居的小朋友拿走的。偵探蹲在客廳地毯上，注意到王太太養的黑貓一直盯著沙發旁邊一個窄小的木櫃底部，還不斷用爪子輕輕抓地板。偵探用手電筒一照，裡面閃著微弱的銀光。', question:'偵探下一步最有可能在木櫃底找到什麼？', options:['一條被咬破的魚骨','王太太遺失的珍珠頸鏈','鄰居小朋友的功課簿','一隻迷路的小烏龜'], answer:1, explanation:'黑貓的異常舉動加上電筒照出的閃光，暗示會發光的珍珠頸鏈掉進了櫃底。' },
+      { id:'d8', category:'detective', title:'空無一人的生日會', passage:'樂怡收到一張邀請卡，寫著：「星期六晚上七時，請來我家的花園參加神秘派對！」星期六晚上，她準時按下門鈴，裡面卻一片漆黑，連一點音樂聲也沒有。正當她以為自己被整蠱、準備轉身離開時，花叢後方傳來一陣壓抑的笑聲。', question:'從文章的氣氛推斷，接下來最有可能發生什麼事？', options:['她真的走錯了地址','大家正躲起來，準備給她一個驚喜','花園裡躲著一隻兇猛的野狗','主人忘記了今天是星期六'], answer:1, explanation:'「神秘派對」、「一片漆黑」加上「壓抑的笑聲」，是典型的驚喜派對伏筆。' },
+      { id:'d9', category:'detective', title:'誰弄碎了花瓶？', passage:'客廳的花瓶碎成幾塊，媽媽問三個兒子是誰幹的。大明說：「不是我，我一直在看書。」二明說：「是細明踢波撞倒的。」細明低著頭哭著說：「我的波早已借了給表哥，不在家裡。」媽媽檢查玄關，確實沒看見足球。', question:'誰的說話最有可能在說謊？', options:['大明','二明','細明','媽媽'], answer:1, explanation:'二明指控細明踢波撞倒花瓶，但細明的波根本不在家裡，證明二明的說法站不住腳。' },
+      { id:'d10', category:'detective', title:'停電時的電梯', passage:'大廈突然全層停電，電梯停在五樓。阿健緊張地說：「幸好我有帶手電筒！」但小詩卻淡定地看著手機螢幕說：「不用怕，停電前我看到管理員叔叔拿著一把紅色鎖匙走進電梯機房。」五分鐘後，燈光果然亮了起來。', question:'小詩為什麼能那麼冷靜？', options:['她不怕黑也不怕被困','她知道管理員正在處理故障，很快會恢復供電','她其實帶了後備電池','電梯裡有免費的零食'], answer:1, explanation:'小詩透過觀察管理員的行動，推斷出專業人員已在搶修，因此保持冷靜。' },
+      { id:'d11', category:'detective', title:'圖書館的撕頁', passage:'圖書館管理員發現一本科學百科全書少了一頁，那頁正是介紹「彩虹形成原理」的內容。借書紀錄顯示最後一位借閱者是 4B 班的陳仔。但管理員打開另一本新買的畫冊時，卻發現那張撕下來的書頁被當成書籤夾在裡面。', question:'這件事最能說明什麼？', options:['陳仔是故意破壞公物的壞學生','撕下的書頁並未被丟棄，而是被夾在另一本書裡','畫冊也是被陳仔撕破的','科學百科全書本來就印少了一頁'], answer:1, explanation:'題目客觀陳述書頁「被當成書籤夾在裡面」，提醒讀者只根據已知事實作判斷，不應隨意武斷。' },
+      { id:'d12', category:'detective', title:'左撇子的線索', passage:'桌上的筆記本寫著一排潦草的警告字句。警察檢查筆跡後，又看了一眼旁邊喝剩的熱咖啡——杯柄朝向右邊，而杯口的唇印卻偏在杯身的左側。警察立刻對助手說：「我們要找的目標，很可能是個左撇子。」', question:'警察是憑哪一個細微線索推測對方是左撇子？', options:['警告字句很潦草','咖啡杯柄朝右但唇印的位置配合左手持杯','咖啡已經變涼了','筆記本是放在桌子的左邊'], answer:1, explanation:'觀察日常用品的使用習慣（杯柄與唇印位置），是偵探推理中常用的細微觀察法。' },
+      { id:'d13', category:'detective', title:'偽造的車票', passage:'驗票員接過一位乘客的火車票，眉頭一皺，立刻請他到旁邊核查。原來票面上寫著「2026 年 2 月 30 日，頭等車廂」。乘客依然一臉自信地說：「我昨天才在車站櫃檯買的，絕對不會錯！」', question:'驗票員為什麼一眼就看出車票是假的？', options:['火車沒有頭等車廂','二月根本沒有三十日這個日期','票面上的年份寫錯了','昨天櫃檯沒有開門'], answer:1, explanation:'常識與細節結合：平年二月只有 28 日（閏年 29 日），「2 月 30 日」是絕對不存在的日期。' },
+      { id:'d14', category:'detective', title:'神秘的密碼信', passage:'偵探社收到一封怪信，內容只有一行奇怪的數字：「2-18-15-20-8-5-18」。小智立刻想起英文字母的順序：A=1、B=2、C=3……他拿出紙筆逐一對照翻譯，臉上露出了恍然大悟的表情。', question:'這個密碼提示運用了哪一種解謎方法？', options:['把數字加起來除以七','用字母表順序將數字轉換成英文字母','用放大鏡看紙張背面','把信紙浸在水裡顯影'], answer:1, explanation:'文中明確指出小智利用「A=1、B=2」的規則將數字逐一還原成英文字母。' },
+      { id:'d15', category:'detective', title:'兩個一模一樣的蘋果', passage:'桌上放著兩個外形幾乎一模一樣的紅蘋果，媽媽說其中一個是脆甜的真蘋果，另一個是逼真的塑膠裝飾品。不准咬也不准切開，聰明的小琳只用手指分別輕輕彈了兩下，就立刻選出了真蘋果。', question:'小琳主要是憑什麼分辨出真假蘋果？', options:['真蘋果散發出很強的熱量','敲擊時發出的聲音與塑膠的清脆回音不同','真蘋果在燈光下會變色','塑膠蘋果會自己滾動'], answer:1, explanation:'真實水果與中空塑膠的材質密度不同，輕彈時傳出的悶響與清脆聲能有效區分兩者。' },
+
+      // ==================== 2. 科普冷知識 (15 題) ====================
+      { id:'s1', category:'science', title:'章魚的超級心臟', passage:'大多數脊椎動物只有一顆心臟，但深海的章魚卻擁有三顆心臟！其中兩顆負責把血液送到鰓部吸收氧氣，另一顆則負責將血液泵送到全身。更神奇的是，當章魚快速游泳時，負責泵送全身的那顆心臟會暫停跳動，所以牠們平時寧願在海底爬行。', question:'根據短文，章魚為什麼平時較喜歡爬行而不愛長時間游泳？', options:['因為牠們的觸手太短，游不快','因為游泳時其中一顆心臟會暫停跳動，容易疲累','因為海水太冷會令牠們抽筋','因為爬行可以捉到更多水母'], answer:1, explanation:'文中指出「當章魚快速游泳時，負責泵送全身的那顆心臟會暫停跳動，所以牠們平時寧願在海底爬行」。' },
+      { id:'s2', category:'science', title:'長頸鹿的舌頭防曬術', passage:'長頸鹿每天要吃掉大量長滿尖刺的樹葉，因此牠們演化出一條長達四十五厘米的深藍黑色舌頭。科學家認為，舌頭之所以呈現深色，很可能與含有較多黑色素有關，能防止舌頭在烈日下伸出來吃葉子時被猛烈的紫外線曬傷。', question:'長頸鹿的深藍黑色舌頭主要具備什麼功用？', options:['嚇退想搶食物的獅子','防止舌頭在猛烈陽光下被紫外線曬傷','在黑夜裡發出微弱的光','把樹枝捆起來帶回家'], answer:1, explanation:'較多黑色素能起天然防曬作用，保護經常暴露在太陽底下的長舌頭。' },
+      { id:'s3', category:'science', title:'北極熊的毛其實不是白色', passage:'大家總以為北極熊全身雪白，其實這只是一種視覺錯覺！北極熊的皮膚是黑色的，方便吸收微弱的太陽熱量；而牠們的每一根毛都是透明且中空的管子。當陽光照射到這些中空毛髮時，光線不斷反射與散射，才讓人眼看起來像純白色。', question:'北極熊的皮膚呈現黑色，對牠在冰天雪地生活有什麼好處？', options:['方便在冰海上隱身','有助於吸收微弱的太陽熱量以保暖','可以防水防雨','能抵禦北極狐的攻擊'], answer:1, explanation:'深色表面比淺色更容易吸收熱能，配合透明中空毛髮的散射效果，既保暖又具偽裝效果。' },
+      { id:'s4', category:'science', title:'蜜蜂的幾何學天賦', passage:'如果你仔細觀察蜂巢，會發現每一個小房間都是整齊的正六邊形，而不是圓形或正方形。數學家證明，在所有能密鋪平面的圖形當中，正六邊形既能緊密貼合、不浪費任何縫隙，又可以用最少的蜂蠟圍出最大的儲存空間。', question:'蜜蜂選擇用正六邊形築巢，最大的優點是什麼？', options:['外觀比正方形更加時尚','能用最少的蜂蠟圍出最大且沒有縫隙的空間','敵人比較不容易爬進來','蜜蜂只有六隻腳，所以只會畫六邊形'], answer:1, explanation:'正六邊形是大自然最省材料又最堅固的幾何結構。' },
+      { id:'s5', category:'science', title:'太空裡不能直接打噴嚏？', passage:'在地球上，打噴嚏的飛沫很快會因地心吸力掉到地上；但在失重的太空站裡，飛沫會一直漂浮在空氣中，容易污染儀器或令其他太空人受感染。因此，太空人如果在太空中想打噴嚏，必須迅速朝著空氣過濾器附近並用紙巾掩口鼻。', question:'為什麼在太空站打噴嚏比在地球上更需要注意？', options:['太空裡的聲音會大十倍','缺乏地心吸力，飛沫會長期漂浮在空氣中','打噴嚏會把太空站吹離軌道','太空人的鼻子會變得非常脆弱'], answer:1, explanation:'微重力環境下飛沫不會迅速沉降，必須靠過濾系統及掩口鼻減少傳播。' },
+      { id:'s6', category:'science', title:'企鵝的「防水羽絨衣」', passage:'南極氣溫經常跌破零下四十度，但企鵝天天跳進冰冷的海水捕魚卻不會凍僵。原來牠們身上長著極為濃密的羽毛，外層羽毛像屋瓦一樣緊密重疊並塗有油脂，能完全阻隔冰水滲入；內層則是蓬鬆的絨毛，能鎖住體溫。', question:'企鵝能抵抗南極冰冷海水的關鍵原因是什麼？', options:['牠們每天都在太陽底下曬背','外層防水羽毛阻隔冰水，內層絨毛負責鎖住體溫','牠們游泳的速度非常快','牠們只在夏天才下水捕魚'], answer:1, explanation:'外防水、內保暖的雙層羽毛結構，是企鵝抵禦嚴寒的秘密武器。' },
+      { id:'s7', category:'science', title:'先看見閃電，後聽見雷聲', passage:'雷暴來臨時，我們總是先看到耀眼的閃電，過幾秒才聽到轟隆的雷聲。其實閃電和雷聲是同時發生的，但因為「光速」比「聲速」快將近一百萬倍，所以光線幾乎瞬間到達眼睛，而聲音卻要慢慢走進我們的耳朵。', question:'如果看到閃電後隔很久才聽到雷聲，通常代表什麼？', options:['雷暴已經完全停了','閃電發生的位置距離我們比較遠','閃電本身沒有發出聲音','當時吹著反方向的強風'], answer:1, explanation:'聲音在空氣中傳播需要時間，間隔越久代表雷暴距離觀察者越遠。' },
+      { id:'s8', category:'science', title:'植物也會「睡覺」嗎？', passage:'到了晚上，你有沒有發現含羞草或三葉草的葉片會慢慢合起來？這種現象稱為「感夜運動」。科學家相信，植物合起葉片不只能減少夜間的熱量散失，還能降低被夜間昆蟲啃食的機會，就像幫自己蓋上一張隱形棉被。', question:'根據短文，「感夜運動」對含羞草有什麼幫助？', options:['幫助葉子在黑夜中進行光合作用','減少熱量散失並降低被昆蟲啃食的風險','把土壤裡的水分全部吸乾','讓花朵在晚上變得更鮮艷'], answer:1, explanation:'夜間閉合葉片能保溫和保護葉片，屬於植物的生存適應行為。' },
+      { id:'s9', category:'science', title:'鯊魚為什麼不能完全停止游泳？', passage:'許多硬骨魚類即使靜止不動，也能透過開合鰓蓋把水流送進鰓部呼吸。但大部分鯊魚缺乏這種泵水肌肉，牠們必須保持向前游泳，讓海水自然流過鰓部才能獲得氧氣。因此，牠們連休息時也必須「半睡半醒」地慢游。', question:'大部分鯊魚即使休息也要保持慢游的主要原因是什麼？', options:['牠們怕被其他大魚追上','牠們需要靠向前游動讓海水流過鰓部以呼吸','牠們的眼睛不能在靜止時閉上','牠們沒有魚鰾所以會不停翻筋斗'], answer:1, explanation:'鯊魚必須藉著泳動讓富含氧氣的海水流經鰓裂，否則會缺氧。' },
+      { id:'s10', category:'science', title:'香蕉其實是一種「莓果」？', passage:'聽到「莓果」二字，大家通常會想到士多啤梨或藍莓。但在植物學的嚴格定義中，由單一子房發育而成、果皮多汁且種子藏在果肉裡面的果實才算莓果。神奇的是，香蕉完全符合這個條件，而種子長在表面的士多啤梨卻不算！', question:'根據植物學的定義，為什麼香蕉反而屬於「莓果」？', options:['因為香蕉的顏色是黃色的','因為香蕉由單一子房發育，且種子藏在果肉裡面','因為香蕉的味道像士多啤梨','因為香蕉生長在熱帶雨林'], answer:1, explanation:'文中給出了明確的植物學標準：單一子房發育、果皮多汁且種子藏於果肉內。' },
+      { id:'s11', category:'science', title:'海獺牽手睡覺的原因', passage:'在美國加州沿岸的海面上，可愛的海獺在睡覺時會用海帶纏住自己的身體，或者與同伴「手牽手」漂浮。這個動作不是為了撒嬌，而是為了防止自己在熟睡中，被強勁的海浪或洋流沖走，以免與家人失散。', question:'海獺睡覺時「手牽手」的實際目的是什麼？', options:['互相分享白天捉到的貝殼','防止睡著後被海浪或洋流沖散','為了讓身體看起來更龐大以嚇退鯊魚','方便一起潛到海底'], answer:1, explanation:'海獺藉由互相牽手或纏繞海帶作為「天然船錨」，避免隨波逐流。' },
+      { id:'s12', category:'science', title:'地球上最高的山在哪裡？', passage:'大家都知道珠穆朗瑪峰是海拔最高的山峰，約八千八百多米。但如果從「山腳到山頂」的總高度計算，冠軍其實是位於夏威夷的冒納凱阿火山！因為它有一大半山體藏在太平洋海底，由海底算起的總高度超過一萬米。', question:'這篇短文最想告訴讀者什麼科學冷知識？', options:['珠穆朗瑪峰其實只有五千米高','計算山的高度時，「海拔高度」與「山腳到山頂總高度」結果不同','夏威夷已經沒有任何火山','太平洋的海水正在慢慢變淺'], answer:1, explanation:'比較的基準點不同（海平面 vs. 海底山腳），會得出完全不同的「世界第一高」。' },
+      { id:'s13', category:'science', title:'金魚的記憶真的只有七秒？', passage:'很多人笑稱金魚的記憶只有七秒，其實這是一個流傳已久的誤解。科學家曾進行實驗，每次餵食金魚前都會先發出特定聲音；幾個星期後，金魚只要一聽到那個聲音，就會主動游向水面等待食物，證明牠們能保留數個月的記憶。', question:'科學家是透過什麼方法證明金魚不只得七秒記憶？', options:['給金魚吃能增強記憶力的藥丸','利用「聲音＋餵食」訓練，觀察金魚後來聽到聲音的反應','把金魚放進迷宮裡賽跑','幫金魚拍攝腦部掃描照片'], answer:1, explanation:'「聽到特定聲音便主動游向水面等待食物」是經典的條件反射實驗證據。' },
+      { id:'s14', category:'science', title:'雲朵看起來很輕，其實超重？', passage:'天空上白綿綿的積雲看起來好像棉花糖一樣輕飄飄，但科學家計算過，一朵普通大小的積雲裡面含有大量細小水滴，總重量竟然可達五十萬公斤，相當於大約一百隻成年大象的重量！雲朵不會掉下來，是因為熱空氣在下面托住它。', question:'為什麼重達數十萬公斤的雲朵不會立刻砸到地上？', options:['因為雲朵是由鐵製成的氣球','因為水滴非常細小且有上升的熱空氣在底下托住它','因為太陽的引力把它吸住了','因為雲朵在空中飛得非常快'], answer:1, explanation:'文章最後一句直接解釋：「是因為熱空氣在下面托住它」。' },
+      { id:'s15', category:'science', title:'蜻蜓的超級複眼', passage:'蜻蜓是昆蟲界的飛行冠軍，除了有兩對能獨立運作的翅膀，牠們還長著一對佔滿大半個頭部的巨大「複眼」。每一隻複眼都由超過兩萬個六角形小眼組成，讓蜻蜓擁有接近三百六十度的視野，幾乎沒有任何視線死角。', question:'擁有超過兩萬個小眼組成的複眼，對蜻蜓有什麼優勢？', options:['能看清楚一公里外的報紙文字','擁有接近全方位無死角的視野，方便捕食和避敵','能在漆黑的夜晚像手電筒一樣發光','可以把食物直接吸進眼睛裡'], answer:1, explanation:'接近 360 度的視野讓蜻蜓在空中幾乎無死角，能敏銳察覺周圍動靜。' },
+
+      // ==================== 3. 校園與故事 (15 題) ====================
+      { id:'t1', category:'story', title:'忘記帶手冊的早晨', passage:'小森出門前才發現自己忘記帶學生手冊，急得像熱鍋上的螞蟻。正當他準備哭出來時，爸爸已經把鑰匙插進門鎖裡，微笑著說：「深呼吸，先回房間看看你的書桌底下。」小森低頭一找，手冊果然安靜地躺在椅子旁。爸爸說：「遇到問題時，慌張只會遮住你的眼睛。」', question:'爸爸最後說的那句話，最主要想教導小森什麼道理？', options:['每天晚上一定要早點睡覺','遇到困難要保持冷靜，才能順利找出解決方法','父母永遠比小朋友聰明','書桌底下最適合存放文具'], answer:1, explanation:'「慌張只會遮住你的眼睛」比喻緊張會讓人忽略眼前的線索，提醒遇到難題要冷靜。' },
+      { id:'t2', category:'story', title:'最後一名卻獲得最多掌聲', passage:'運動會的八百米長跑中，身材微胖的阿達跑到一半已經喘得面紅耳赤，遙遙落後在最後一名。大家都以為他會中途放棄，沒想到他咬緊牙關，一步一步慢慢跑完。當他衝過終點線時，全場同學竟然爆發出比冠軍更響亮的掌聲。', question:'全場同學為什麼為最後一名的阿達熱烈鼓掌？', options:['因為同學們覺得他跑得很滑稽','因為大家被他堅持到底、不輕言放棄的精神打動了','因為老師規定一定要為所有人拍手','因為比賽終於結束可以回家了'], answer:1, explanation:'體育精神不只在於名次，更在於明知落後依然堅持完賽的毅力。' },
+      { id:'t3', category:'story', title:'借來的畫筆', passage:'美術課上，美琪最喜歡的藍色水彩筆突然乾掉了，而她正好要畫一片大海。坐在旁邊的浩然平時很少說話，卻默默把自己的藍色畫筆推到美琪面前，輕聲說：「你先用吧，我這張畫還在打草稿。」美琪頓時覺得，這片海比想像中還要溫暖。', question:'文章最後寫「這片海比想像中還要溫暖」，這裡的「溫暖」是指什麼？', options:['美琪覺得教室裡的冷氣壞了','同學之間默默伸出援手的善意與關懷','畫紙被太陽曬得熱烘烘的','藍色的水彩筆原本就很暖'], answer:1, explanation:'藍色原本是冷色調，但因為承載了同學的友善，所以在美琪心裡變得「溫暖」。' },
+      { id:'t4', category:'story', title:'龜兔賽跑的現代版', passage:'兔子在第一次賽跑輸給烏龜後，發誓要雪恥。第二次比賽開始，牠不再睡覺，一口氣狂奔，卻在中途遇到一條湍急的小河擋路。兔子急得團團轉，這時烏龜慢慢爬過來，笑著說：「我背你過河吧！」最後，牠們一起踏上終點線，共同成為冠軍。', question:'這個改編版的故事想傳達什麼新的主題？', options:['兔子永遠不可能跑贏烏龜','善用彼此的優點互相合作，能達到雙贏的結果','游泳比跑步更重要','比賽時不需要在意終點線在哪裡'], answer:1, explanation:'陸地跑得快加上擅長游泳的互補合作，正是「雙贏」的寫照。' },
+      { id:'t5', category:'story', title:'秘密的清潔隊員', passage:'每天早上七時半，4C 班的教室總是特別整潔，黑板擦得一塵不染。大家都以為是校工姨姨的功勞。直到有一天，提早回校的班長看見身高最矮的小文正墊著腳尖，認真地把粉筆灰掃進垃圾桶。小文看見班長，害羞地說：「我只想大家上課時舒服一點。」', question:'從這件事可以看出小文是一個怎樣的學生？', options:['她喜歡在沒有人的時候獨自玩耍','她樂於奉獻，默默為班級付出而不求回報','她是被老師罰提早回校打掃的','她想競選下學期的班長'], answer:1, explanation:'不張揚、不求表揚卻默默維持課室整潔，表現出無私的服務精神。' },
+      { id:'t6', category:'story', title:'一封寫錯地址的信', passage:'阿朗搬家後，寫信給舊學校的好朋友，卻不小心寫錯了一個門牌號碼。郵差先生細心核對信封上的名字，發現街道盡頭的士多老闆正是阿朗朋友的伯父。經過一番查問，這封差點遺失的信件終於在三天後順利送到好朋友手中。', question:'下列哪一個標題最適合這篇短文？', options:['粗心大意的阿朗','溫暖的郵差與奇妙的投遞','搬家的煩惱','士多店裡的好吃的零食'], answer:1, explanation:'故事核心在於郵差先生細心負責的態度，讓原本寫錯地址的信仍能送達。' },
+      { id:'t7', category:'story', title:'遲到的道歉', passage:'上星期小宇不小心撞跌了同桌的文具盒，當時因為面子問題沒有開口道歉。這幾天兩人一直沒說話，氣氛變得非常尷尬。今天放學前，小宇終於鼓起勇氣走過去說：「對不起，那天是我不對。」沒想到同桌笑著說：「我早就不生氣了，我們去踢波吧！」', question:'小宇在這件事中學到了什麼？', options:['踢足球可以解決所有爭執','勇於承認錯誤並主動道歉，才能化解誤會與隔閡','面子比朋友更加重要','不說話也是一種好方法'], answer:1, explanation:'放下無謂的面子、主動致歉，往往是修復友誼最快的方法。' },
+      { id:'t8', category:'story', title:'兩棵小樹苗', passage:'農夫在花園種下兩棵相同的小樹苗。左邊那棵天天享受溫室的呵護，風吹不到、雨打不著；右邊那棵卻長在露天角落，經常要抵禦風雨。一年後，一場強颱風來襲，溫室破裂後左邊的小樹很快就被吹倒，右邊的小樹卻依然屹立不倒。', question:'這則寓言故事最主要說明了什麼道理？', options:['溫室裡種不出漂亮的植物','適度的挫折與考驗能讓人變得更堅強','颱風只喜歡吹倒左邊的樹','農夫應該只買一棵樹苗'], answer:1, explanation:'經歷風雨的樹根抓得更深，象徵逆境與磨練能培養出堅韌的品格。' },
+      { id:'t9', category:'story', title:'消失的零用錢', passage:'志強每天放學都把十元零用錢放進一個鐵盒裡，他原本打算存夠一百元買新玩具。星期五他打開鐵盒時，卻發現裡面少了三十元。他急忙問媽媽，媽媽沒有立刻回答，只是指了指桌上一個正在微笑的豬仔錢罌，以及旁邊一張「幫你存進安全戶口」的字條。', question:'媽媽把那三十元拿走的真正目的是什麼？', options:['媽媽想自己拿去買餸','幫志強保管並養成儲蓄習慣','鐵盒的空間不夠大','懲罰志強今天沒有做功課'], answer:1, explanation:'字條上清楚寫明「幫你存進安全戶口」，顯示媽媽是在鼓勵他儲蓄。' },
+      { id:'t10', category:'story', title:'圖書角的新規定', passage:'班上的圖書角原本常常書本散落一地，大家都很難找到想看的漫畫。於是小麗提議推行「借書插卡制」：每借走一本書，就在原本的位置放上寫有自己名字的小木牌。實施一星期後，圖書角果然變得井井有條。', question:'小麗提出的「借書插卡制」主要解決了什麼問題？', options:['防止學生忘記自己叫什麼名字','讓書架變得整齊，容易追蹤書本去向與歸還位置','強迫每個人每天看三本書','增加了圖書角的書本數量'], answer:1, explanation:'小木牌標示出借者與原位，直接改善了原本雜亂及難找書的問題。' },
+      { id:'t11', category:'story', title:'下雨天的音樂家', passage:'原本預計在公園舉行的戶外野餐被突如其來的大雨打斷，孩子們原本都失望得嘟起嘴。這時，媽媽拿出幾個空膠杯和水瓶，帶領大家聽著窗外「滴答、嘩啦」的雨聲一起敲擊節奏。瞬間，原本令人討厭的下雨天變成了一場最特別的客廳音樂會。', question:'媽媽的舉動展現了她怎樣的生活態度？', options:['她非常討厭去公園野餐','她懂得轉換心態，在不如意的情況下創造樂趣','她是一位專業的鋼琴家','她希望孩子們以後都不用出門'], answer:1, explanation:'面對計劃被打亂，她沒有抱怨，反而創意地把壞天氣轉化為歡樂時光。' },
+      { id:'t12', category:'story', title:'小貓的鏡子遊戲', passage:'小奶貓第一次看到大鏡子時，以為裡面藏著另一隻陌生的小貓。牠氣呼呼地拱起背、炸開毛，鏡子裡的「對手」也做出一模一樣的動作。折騰了十分鐘後，小奶貓累得趴在地上打哈欠，才發現對方也跟著睡著了。', question:'小奶貓一開始對著鏡子炸開毛，是因為牠當時的心理狀態是什麼？', options:['覺得很開心想交朋友','以為遇到入侵者，感到緊張與警戒','覺得自己的毛不夠整齊','很喜歡鏡子的反光'], answer:1, explanation:'動物「拱起背、炸開毛」是面對陌生威脅時用來虛張聲勢的防禦反應。' },
+      { id:'t13', category:'story', title:'慢吞吞的爺爺', passage:'阿軒覺得爺爺走路總是很慢，每次過馬路都要等很久。但今天回家的路上，爺爺停下來指著牆角一朵在石縫中開出的小黃花，溫柔地說：「你看，這麼小的生命也在努力長大呢！」阿軒第一次發現，原來放慢腳步，世界裡藏著這麼多以前沒注意過的美好。', question:'阿軒這一天最大的收穫是什麼？', options:['他學會了怎樣種植小黃花','他體會到放慢腳步細心觀察，能發現生活中的美好','他終於跑贏了爺爺','他知道牆角有很多石縫'], answer:1, explanation:'作者藉由對比急躁與慢步，帶出「放慢腳步能感受細節之美」的體悟。' },
+      { id:'t14', category:'story', title:'神奇的紅筆', passage:'陳老師批改作文時，除了用紅筆圈出錯別字，總喜歡在句子旁邊寫上一句鼓勵的話，例如「這個比喻非常生動！」或「我想繼續知道故事的結局！」。原本最討厭寫作的阿豪，為了再看到老師的新留言，竟然開始每星期主動寫短篇日記。', question:'阿豪由討厭寫作轉變成主動寫日記，最主要的原因是什麼？', options:['老師強迫他每天交五百字','老師具體的讚美與鼓勵點燃了他的自信與興趣','紅筆的墨水看起來很特別','他想成為班上的錯別字大王'], answer:1, explanation:'正向且具體的回饋（欣賞他的比喻、期待後續）能大大提升學習動機。' },
+      { id:'t15', category:'story', title:'沒有輸家的拔河比賽', passage:'科學營最後一天舉行了一場奇特的活動：同學們不是拉扯拔河繩，而是必須用兩條長繩把六個裝滿水的膠杯同時平穩地抬起來並放上高台。只要有任何一個人用力過猛或偷懶，水就會全部倒翻。經過三次失敗後，大家學會喊著統一的口號，終於成功完成任務。', question:'這項活動最主要訓練同學們哪一種能力？', options:['單打獨鬥的爆發力','團隊合作、溝通與彼此配合','跑步的速度','把水喝光的技巧'], answer:1, explanation:'需要「統一的口號」且「不能用力過猛或偷懶」，明顯是考驗團隊協作能力。' },
+
+      // ==================== 4. 進階語文邏輯 (15 題) ====================
+      { id:'l1', category:'logic', title:'關聯詞辨析：與其 vs 不如', passage:'明天就是中文科默書了。小明心想：＿＿＿＿＿坐在這裡不停擔心自己會不合格，＿＿＿＿＿現在立刻打開課本，專心把生字溫習兩遍！', question:'橫線上最適合填入哪一組關聯詞？', options:['雖然……但是……','與其……不如……','因為……所以……','即使……也……'], answer:1, explanation:'「與其……不如……」用於權衡兩種做法，表示捨棄前者（空擔心）而選擇較好的後者（立刻溫習）。' },
+      { id:'l2', category:'logic', title:'關聯詞辨析：寧可 vs 也不', passage:'這場繪畫比賽非常重要，但阿琳的畫筆在最後關頭斷了。她是一個很有原則的孩子，＿＿＿＿＿自己用手慢慢修正細節，＿＿＿＿＿隨便抄襲別人的作品來取得高分。', question:'橫線上應該填入哪一組關聯詞？', options:['寧可……也不……','不但……而且……','只要……就……','如果……就……'], answer:0, explanation:'「寧可……也不……」表達堅定的取捨態度，寧願承受辛苦（手修細節）也不願違背原則（抄襲）。' },
+      { id:'l3', category:'logic', title:'關聯詞辨析：除非 vs 否則', passage:'天文台發出特別提示：＿＿＿＿＿明天清晨風勢明顯減弱並且改掛一號戒備信號，＿＿＿＿＿所有戶外水上活動都必須繼續取消，以確保市民安全。', question:'橫線上最適合填入哪一組關聯詞？', options:['只有……才……','除非……否則……','既……又……','無論……都……'], answer:1, explanation:'「除非……否則……」強調唯一例外條件：若不符合「風勢減弱」，結果便是「繼續取消」。' },
+      { id:'l4', category:'logic', title:'關聯詞辨析：既 vs 又', passage:'新開的社區圖書館設計非常出色，裡面＿＿＿＿＿有舒適寬敞的兒童閱讀區，＿＿＿＿＿設有先進的自助借書機，因此吸引了許多家長帶同子女前來。', question:'橫線上應該填入哪一組關聯詞？', options:['既……又……','雖然……但是……','不是……而是……','與其……不如……'], answer:0, explanation:'「既……又……」表示並列關係，同時肯定兩個並存的優點。' },
+      { id:'l5', category:'logic', title:'關聯詞辨析：不管 vs 總是', passage:'＿＿＿＿＿天氣多麼炎熱，還是下著傾盆大雨，清潔工人叔叔＿＿＿＿＿天未亮便出門，默默守護著整條街道的衛生。', question:'橫線上最適合填入哪一組關聯詞？', options:['因為……所以……','不管……總是……','不但……而且……','除非……否則……'], answer:1, explanation:'「不管……總是……」表示無條件關係，在任何情況下結果都不會改變。' },
+      { id:'l6', category:'logic', title:'成語運用：畫蛇添足', passage:'小偉這篇作文的結尾本來已經寫得非常感人，但他為了湊夠字數，硬在最後加了一段毫不相關的笑話，結果反而破壞了整體的氣氛，真是＿＿＿＿＿。', question:'橫線上填入哪一個成語最貼切？', options:['一箭雙鵰','畫蛇添足','雪中送炭','半途而廢'], answer:1, explanation:'「畫蛇添足」比喻做了多餘的事，不但無益反而弄巧成拙。' },
+      { id:'l7', category:'logic', title:'成語運用：雪中送炭', passage:'王伯伯的雜貨店在颱風中受損，正急需資金修理鐵閘時，街坊們主動籌錢並幫忙清理碎片，這份＿＿＿＿＿的情誼令他感動不已。', question:'橫線上最適合填入哪一個成語？', options:['錦上添花','雪中送炭','井底之蛙','守株待兔'], answer:1, explanation:'「雪中送炭」比喻在別人急需幫助時給予及時且珍貴的援助。' },
+      { id:'l8', category:'logic', title:'成語運用：半途而廢', passage:'學習樂器最重要是有恆心。如果每次遇到困難的樂章就想放棄，最終＿＿＿＿＿，那麼你永遠無法體會到成功演奏的喜悅。', question:'橫線上填入哪一個成語最合適？', options:['持之以恆','半途而廢','胸有成竹','對牛彈琴'], answer:1, explanation:'「半途而廢」指做事做到一半就停止，無法堅持到底。' },
+      { id:'l9', category:'logic', title:'成語辨析：守株待兔', passage:'有些同學平時完全不肯溫習，只希望考試當天老師剛好只考自己會背的那一課。這種不勞而獲、抱著僥倖心理的做法，簡直就像＿＿＿＿＿一樣可笑。', question:'橫線上填入哪一個成語最恰當？', options:['亡羊補牢','守株待兔','胸有成竹','目不轉睛'], answer:1, explanation:'「守株待兔」比喻死守經驗或妄想不勞而獲、坐等意外收穫。' },
+      { id:'l10', category:'logic', title:'詞義推測：豁然開朗', passage:'這條數學應用題困擾了小輝整整半個小時。經過媽媽用畫線段圖的方法點撥後，他突然拍了一下額頭，眼前＿＿＿＿＿，立刻算出了正確答案。', question:'根據上下文，「豁然開朗」在這裡是什麼意思？', options:['房間的燈光突然變得很刺眼','原本困惑的思緒突然想通，變得清晰明白','非常生氣並大聲叫喊','決定放棄這條數學題'], answer:1, explanation:'「豁然開朗」原本形容空間開闊，引申為突然明白道理或解開疑惑。' },
+      { id:'l11', category:'logic', title:'修辭手法辨識', passage:'「秋天到了，稻田裡金黃色的稻穗在微風中輕輕點頭，好像一群謙虛的小朋友正在向辛勤的農夫道謝。」', question:'這句句子主要運用了哪兩種修辭手法？', options:['反問與誇張','擬人與比喻','排比與對偶','設問與反覆'], answer:1, explanation:'「點頭」及「道謝」把稻穗當作人（擬人）；「好像一群謙虛的小朋友」則運用了明喻（比喻）。' },
+      { id:'l12', category:'logic', title:'句子排序邏輯', passage:'①因此，我們應該每天保持適量的戶外運動。\n②此外，陽光也能幫助人體製造維他命 D。\n③跑步和打球不但能鍛鍊心肺功能，還能令人心情愉快。', question:'若要使這段文字邏輯最順暢，正確的排列順序應該是？', options:['①→②→③','③→②→①','②→①→③','①→③→②'], answer:1, explanation:'先列舉運動的好處（③），再用「此外」補充另一項好處（②），最後用「因此」作總結建議（①）。' },
+      { id:'l13', category:'logic', title:'標點符號大考驗', passage:'小明驚喜地喊道：「哇（  ）原來太空站裡的水珠會像玻璃球一樣漂浮起來，真是太神奇了（  ）」', question:'兩個括號內最適合分別填入什麼標點符號？', options:['！  ！','，  ？','？  。','；  ！'], answer:0, explanation:'兩處都表達強烈驚訝和讚嘆的語氣，因此最適合使用感嘆號「！」。' },
+      { id:'l14', category:'logic', title:'反義詞配對', passage:'哥哥做事總是「慎重」考慮每一個步驟，幾乎從不出錯；相反，弟弟卻常常太過＿＿＿＿＿，結果不是漏了寫名字，就是算錯了小數點。', question:'橫線上應該填入哪一個與「慎重」相反的詞語？', options:['謹慎','草率','周詳','細心'], answer:1, explanation:'「草率」指做事馬虎不認真，正是「慎重」的反義詞。' },
+      { id:'l15', category:'logic', title:'因果關係判斷', passage:'「由於連續一星期沒有澆水，加上陽台連日暴曬，那盆原本翠綠的薄荷葉片竟然全都枯黃捲曲了。」', question:'在這句話當中，哪一項屬於「結果」？', options:['連續一星期沒有澆水','陽台連日暴曬','原本翠綠的薄荷葉片枯黃捲曲','把薄荷放在室內'], answer:2, explanation:'「由於」引出原因（沒澆水、暴曬），最後出現的變化（枯黃捲曲）便是「結果」。' }
     ];
 
     /**********************************************************************
-     * 2. STATE MANAGEMENT & LOCALSTORAGE
+     * 3. STATE MANAGEMENT & DECAY LOGIC
      **********************************************************************/
-    const STORAGE_KEY = 'pet_reading_detective_v1';
+    const STORAGE_KEY = 'pet_reading_detective_v2_2';
 
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    function getTodayDateOnly() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString().split('T')[0];
     }
 
     const defaultState = {
       initialized: false,
       petType: 'dog',
-      petName: '波波',
-      coins: 50,
-      food: 3,
-      hunger: 80,
-      happiness: 85,
+      petName: '阿柴',
+      coins: 60,
+      food: 4,
+      hunger: 90,
+      happiness: 90,
       exp: 0,
       level: 1,
       streak: 1,
-      lastPlayDate: getTodayStr(),
+      lastActiveDate: getTodayDateOnly(),
+      forcedCondition: null, // For parent preview only
       dailyCompleted: 0,
       completedIds: [],
-      totalAnswered: 0,
-      totalCorrect: 0,
+      totalFirstCorrect: 0,
+      totalFirstAttempts: 0,
       unlockedAccessories: [],
       equippedAccessories: [],
-      unlockedBgs: ['default'],
-      equippedBg: 'default',
+      unlockedBgs: ['office'],
+      equippedBg: 'office',
       customQuestions: [],
-      fontSize: 'normal' // 'normal' | 'large'
+      fontSize: 'normal',
+      activeCategory: 'detective'
     };
 
     let state = loadState();
@@ -726,22 +636,22 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        const merged = { ...structuredClone(defaultState), ...parsed };
-
-        // Check daily streak reset
-        const today = getTodayStr();
-        if (merged.lastPlayDate !== today) {
-          const last = new Date(merged.lastPlayDate);
-          const now = new Date(today);
-          const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
-          if (diffDays === 1) {
-            merged.streak += 1;
-          } else if (diffDays > 1) {
+        const merged = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        const today = getTodayDateOnly();
+        if (merged.lastActiveDate !== today) {
+          const diff = getDaysMissed(merged.lastActiveDate);
+          if (diff === 1) {
+            merged.hunger = Math.max(45, merged.hunger - 25);
+            merged.happiness = Math.max(50, merged.happiness - 20);
+          } else if (diff === 2) {
+            merged.hunger = Math.max(25, merged.hunger - 50);
+            merged.happiness = Math.max(30, merged.happiness - 45);
+          } else if (diff >= 3) {
+            merged.hunger = 10;
+            merged.happiness = 15;
             merged.streak = 1;
           }
           merged.dailyCompleted = 0;
-          merged.lastPlayDate = today;
         }
         return merged;
       } catch (e) {
@@ -749,12 +659,31 @@
       }
     }
 
+    function getDaysMissed(dateStr) {
+      if (!dateStr) return 0;
+      const d1 = new Date(dateStr + 'T00:00:00');
+      const d2 = new Date(getTodayDateOnly() + 'T00:00:00');
+      return Math.max(0, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getPetCondition() {
+      if (state.forcedCondition) return state.forcedCondition;
+      const missed = getDaysMissed(state.lastActiveDate);
+      if (missed >= 3) return 'critical';
+      if (missed === 2) return 'thin';
+      if (missed === 1) return 'hungry';
+      return 'great';
+    }
+
+    function revivePetToGreat() {
+      state.forcedCondition = null;
+      state.lastActiveDate = getTodayDateOnly();
+      state.hunger = Math.min(100, Math.max(90, state.hunger));
+      state.happiness = Math.min(100, Math.max(90, state.happiness));
+    }
+
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Unable to save state', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function getAllQuestions() {
@@ -762,166 +691,256 @@
     }
 
     /**********************************************************************
-     * 3. SVG PET GENERATOR WITH ACCESSORY OVERLAYS
+     * 4. STYLIZED VECTOR SVG PETS + DECAY VISUALS + ACCESSORIES
      **********************************************************************/
-    function renderPetSVG(type, equipped = []) {
-      const hasSunglasses = equipped.includes('sunglasses');
-      const hasHat = equipped.includes('detective_hat');
-      const hasCape = equipped.includes('cape');
+    function renderPetEyes(eyeY, condition, isCat = false) {
+      if (condition === 'critical') {
+        return `
+          <g>
+            <ellipse cx="77" cy="${eyeY + 4}" rx="13" ry="8.5" fill="#1E293B" opacity="0.55"/>
+            <ellipse cx="123" cy="${eyeY + 4}" rx="13" ry="8.5" fill="#1E293B" opacity="0.55"/>
+            <path d="M67 ${eyeY - 4} Q77 ${eyeY + 6} 87 ${eyeY - 4}" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M113 ${eyeY - 4} Q123 ${eyeY + 6} 133 ${eyeY - 4}" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M77 ${eyeY + 4} Q74 ${eyeY + 13} 77 ${eyeY + 17} Q80 ${eyeY + 13} 77 ${eyeY + 4} Z" fill="#38BDF8"/>
+            <path d="M88 124 Q100 113 112 124" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      if (condition === 'thin') {
+        return `
+          <g>
+            <ellipse cx="77" cy="${eyeY}" rx="9.5" ry="8.5" fill="#0F172A"/>
+            <ellipse cx="123" cy="${eyeY}" rx="9.5" ry="8.5" fill="#0F172A"/>
+            <circle cx="79" cy="${eyeY - 2}" r="2.6" fill="#E2E8F0"/>
+            <circle cx="125" cy="${eyeY - 2}" r="2.6" fill="#E2E8F0"/>
+            <path d="M66 ${eyeY - 8} L88 ${eyeY - 3}" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M134 ${eyeY - 8} L112 ${eyeY - 3}" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M90 122 Q100 117 110 122" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      if (condition === 'hungry') {
+        return `
+          <g>
+            <ellipse cx="77" cy="${eyeY}" rx="10" ry="10.5" fill="url(#irisGrad)"/>
+            <ellipse cx="123" cy="${eyeY}" rx="10" ry="10.5" fill="url(#irisGrad)"/>
+            <ellipse cx="77" cy="${eyeY}" rx="${isCat ? 3.2 : 5.5}" ry="8" fill="#0F172A"/>
+            <ellipse cx="123" cy="${eyeY}" rx="${isCat ? 3.2 : 5.5}" ry="8" fill="#0F172A"/>
+            <circle cx="80" cy="${eyeY - 3}" r="3.2" fill="#FFFFFF"/>
+            <circle cx="126" cy="${eyeY - 3}" r="3.2" fill="#FFFFFF"/>
+            <line x1="91" y1="120" x2="109" y2="120" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      return `
+        <g>
+          <ellipse cx="77" cy="${eyeY}" rx="11" ry="12" fill="url(#irisGrad)"/>
+          <ellipse cx="123" cy="${eyeY}" rx="11" ry="12" fill="url(#irisGrad)"/>
+          <ellipse cx="77" cy="${eyeY}" rx="${isCat ? 3.5 : 6.2}" ry="9" fill="#0F172A"/>
+          <ellipse cx="123" cy="${eyeY}" rx="${isCat ? 3.5 : 6.2}" ry="9" fill="#0F172A"/>
+          <circle cx="81" cy="${eyeY - 4.5}" r="3.8" fill="#FFFFFF"/>
+          <circle cx="127" cy="${eyeY - 4.5}" r="3.8" fill="#FFFFFF"/>
+          <circle cx="73" cy="${eyeY + 3.5}" r="1.8" fill="#E0F2FE"/>
+          <circle cx="119" cy="${eyeY + 3.5}" r="1.8" fill="#E0F2FE"/>
+          <path d="M89 118 Q100 129 111 118" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+        </g>
+      `;
+    }
 
-      const capeSVG = hasCape ? `
-        <path d="M45 128 Q100 112 155 128 L178 192 Q100 180 22 192 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M76 122 L100 138 L124 122" fill="none" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/>
+    function renderPetSVG(type, equipped = [], condition = 'great') {
+      const isThin = condition === 'thin';
+      const isCritical = condition === 'critical';
+      const scaleX = isCritical ? 0.74 : isThin ? 0.85 : 1;
+      const scaleY = isCritical ? 0.96 : 1;
+      const earDroop = isCritical ? 15 : isThin ? 9 : 0;
+
+      const capeSVG = equipped.includes('cape') ? `
+        <path d="M44 126 Q100 112 156 126 L186 194 Q152 184 100 188 Q48 184 14 194 Z" fill="url(#capeGrad)" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M56 132 Q100 122 144 132" fill="none" stroke="#FCA5A5" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
+        <path d="M74 122 L100 140 L126 122" fill="none" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round"/>
       ` : '';
 
-      let bodySVG = '';
+      let headAndBody = '';
+      let eyeY = 92;
+      let isCat = false;
+
       if (type === 'dog') {
-        bodySVG = `
-          <!-- Ears -->
-          <ellipse cx="52" cy="80" rx="22" ry="36" transform="rotate(-18 52 80)" fill="#B45309"/>
-          <ellipse cx="148" cy="80" rx="22" ry="36" transform="rotate(18 148 80)" fill="#B45309"/>
-          <!-- Body -->
-          <ellipse cx="100" cy="156" rx="48" ry="36" fill="#F59E0B"/>
-          <ellipse cx="100" cy="158" rx="30" ry="25" fill="#FEF3C7"/>
-          <!-- Head -->
-          <circle cx="100" cy="96" r="52" fill="#F59E0B"/>
-          <!-- Snout -->
-          <ellipse cx="100" cy="112" rx="26" ry="18" fill="#FEF3C7"/>
-          <ellipse cx="100" cy="105" rx="9" ry="6" fill="#1E293B"/>
-          <path d="M92 117 Q100 126 108 117" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Eyes -->
-          <circle class="pet-eye" cx="78" cy="88" r="7.5" fill="#1E293B"/>
-          <circle class="pet-eye" cx="122" cy="88" r="7.5" fill="#1E293B"/>
-          <circle cx="80" cy="85" r="2.5" fill="#FFF"/>
-          <circle cx="124" cy="85" r="2.5" fill="#FFF"/>
-          <!-- Blush -->
-          <ellipse cx="64" cy="104" rx="8" ry="5" fill="#FB7185" opacity="0.45"/>
-          <ellipse cx="136" cy="104" rx="8" ry="5" fill="#FB7185" opacity="0.45"/>
-          <!-- Paws -->
-          <ellipse cx="76" cy="186" rx="14" ry="9" fill="#FEF3C7"/>
-          <ellipse cx="124" cy="186" rx="14" ry="9" fill="#FEF3C7"/>
+        eyeY = 90;
+        headAndBody = `
+          <path d="M138 158 Q182 142 172 104 Q164 90 149 108 Q158 124 136 144 Z" fill="url(#shibaGrad)" stroke="#92400E" stroke-width="2.5"/>
+          <g transform="translate(0,${earDroop})">
+            <path d="M58 80 Q38 42 52 28 Q74 36 86 60 Z" fill="url(#shibaGrad)" stroke="#92400E" stroke-width="2.8"/>
+            <path d="M142 80 Q162 42 148 28 Q126 36 114 60 Z" fill="url(#shibaGrad)" stroke="#92400E" stroke-width="2.8"/>
+            <path d="M58 70 Q48 47 55 38 Q68 44 76 60 Z" fill="#FEF3C7"/>
+            <path d="M142 70 Q152 47 145 38 Q132 44 124 60 Z" fill="#FEF3C7"/>
+          </g>
+          <ellipse cx="100" cy="158" rx="46" ry="34" fill="url(#shibaGrad)" stroke="#92400E" stroke-width="2.5"/>
+          <ellipse cx="100" cy="161" rx="28" ry="25" fill="url(#creamGrad)"/>
+          <path d="M68 130 Q100 143 132 130" fill="none" stroke="#DC2626" stroke-width="8.5" stroke-linecap="round"/>
+          <circle cx="100" cy="140" r="6.5" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+          <path d="M48 98 Q48 46 100 46 Q152 46 152 98 Q152 138 100 140 Q48 138 48 98 Z" fill="url(#shibaGrad)" stroke="#92400E" stroke-width="2.5"/>
+          <path d="M53 108 Q74 90 100 102 Q126 90 147 108 Q140 138 100 139 Q60 138 53 108 Z" fill="url(#creamGrad)"/>
+          <ellipse cx="77" cy="75" rx="6.5" ry="3.8" fill="#FEF3C7" transform="rotate(-14 77 75)"/>
+          <ellipse cx="123" cy="75" rx="6.5" ry="3.8" fill="#FEF3C7" transform="rotate(14 123 75)"/>
+          <ellipse cx="100" cy="108" rx="9.5" ry="6.2" fill="#0F172A"/>
+          <ellipse cx="97" cy="106" rx="2.8" ry="1.6" fill="#94A3B8"/>
+          <ellipse cx="61" cy="105" rx="8.5" ry="5" fill="#FB7185" opacity="${condition === 'great' ? '0.45' : '0.15'}"/>
+          <ellipse cx="139" cy="105" rx="8.5" ry="5" fill="#FB7185" opacity="${condition === 'great' ? '0.45' : '0.15'}"/>
+          <ellipse cx="76" cy="188" rx="14.5" ry="8.5" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+          <ellipse cx="124" cy="188" rx="14.5" ry="8.5" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
         `;
       } else if (type === 'cat') {
-        bodySVG = `
-          <!-- Ears -->
-          <polygon points="56,76 48,30 88,58" fill="#94A3B8" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/>
-          <polygon points="144,76 152,30 112,58" fill="#94A3B8" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/>
-          <polygon points="62,68 56,42 80,58" fill="#FDA4AF"/>
-          <polygon points="138,68 144,42 120,58" fill="#FDA4AF"/>
-          <!-- Tail -->
-          <path d="M140 168 Q175 150 170 120" fill="none" stroke="#64748B" stroke-width="14" stroke-linecap="round"/>
-          <!-- Body -->
-          <ellipse cx="100" cy="156" rx="44" ry="36" fill="#CBD5E1"/>
-          <ellipse cx="100" cy="158" rx="28" ry="24" fill="#F8FAFC"/>
-          <!-- Head -->
-          <circle cx="100" cy="96" r="50" fill="#CBD5E1"/>
-          <!-- Stripes -->
-          <path d="M88 50 L92 64 M100 47 L100 63 M112 50 L108 64" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
-          <!-- Face -->
-          <circle class="pet-eye" cx="78" cy="90" r="7.5" fill="#1E293B"/>
-          <circle class="pet-eye" cx="122" cy="90" r="7.5" fill="#1E293B"/>
-          <circle cx="80" cy="87" r="2.5" fill="#FFF"/>
-          <circle cx="124" cy="87" r="2.5" fill="#FFF"/>
-          <polygon points="94,104 106,104 100,111" fill="#FB7185"/>
-          <path d="M90 114 Q100 123 110 114" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-          <!-- Whiskers -->
-          <path d="M46 102 L68 105 M44 112 L68 111 M154 102 L132 105 M156 112 L132 111" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- Paws -->
-          <ellipse cx="78" cy="186" rx="13" ry="9" fill="#F8FAFC"/>
-          <ellipse cx="122" cy="186" rx="13" ry="9" fill="#F8FAFC"/>
+        eyeY = 91;
+        isCat = true;
+        headAndBody = `
+          <path d="M138 166 Q186 154 174 106 Q168 94 157 108 Q164 138 134 152 Z" fill="url(#catGrad)" stroke="#0F172A" stroke-width="2.5"/>
+          <g transform="translate(0,${earDroop})">
+            <path d="M56 76 Q42 36 50 24 Q72 34 88 58 Z" fill="url(#catGrad)" stroke="#0F172A" stroke-width="2.8"/>
+            <path d="M144 76 Q158 36 150 24 Q128 34 112 58 Z" fill="url(#catGrad)" stroke="#0F172A" stroke-width="2.8"/>
+            <path d="M60 67 Q52 45 56 37 Q70 43 79 58 Z" fill="#38BDF8" opacity="0.72"/>
+            <path d="M140 67 Q148 45 144 37 Q130 43 121 58 Z" fill="#38BDF8" opacity="0.72"/>
+          </g>
+          <ellipse cx="100" cy="158" rx="44" ry="34" fill="url(#catGrad)" stroke="#0F172A" stroke-width="2.5"/>
+          <ellipse cx="100" cy="161" rx="25" ry="24" fill="#E2E8F0"/>
+          <polygon points="93,133 107,133 104,156 100,163 96,156" fill="#EF4444" stroke="#991B1B" stroke-width="1.5"/>
+          <path d="M50 98 Q50 48 100 48 Q150 48 150 98 Q148 138 100 140 Q52 138 50 98 Z" fill="url(#catGrad)" stroke="#0F172A" stroke-width="2.5"/>
+          <path d="M88 51 L92 66 M100 49 L100 65 M112 51 L108 66" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+          <polygon points="94,106 106,106 100,113" fill="#F472B6"/>
+          <path d="M41 103 L67 106 M39 113 L67 112 M159 103 L133 106 M161 113 L133 112" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="78" cy="188" rx="13.5" ry="8.5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+          <ellipse cx="122" cy="188" rx="13.5" ry="8.5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
         `;
       } else if (type === 'rabbit') {
-        bodySVG = `
-          <!-- Long Ears -->
-          <ellipse cx="74" cy="40" rx="16" ry="36" transform="rotate(-8 74 40)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
-          <ellipse cx="126" cy="40" rx="16" ry="36" transform="rotate(8 126 40)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
-          <ellipse cx="74" cy="42" rx="8" ry="24" transform="rotate(-8 74 42)" fill="#FBCFE8"/>
-          <ellipse cx="126" cy="42" rx="8" ry="24" transform="rotate(8 126 42)" fill="#FBCFE8"/>
-          <!-- Body -->
-          <ellipse cx="100" cy="158" rx="45" ry="35" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
-          <!-- Head -->
-          <circle cx="100" cy="100" r="48" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
-          <!-- Eyes -->
-          <circle class="pet-eye" cx="79" cy="94" r="7.5" fill="#1E293B"/>
-          <circle class="pet-eye" cx="121" cy="94" r="7.5" fill="#1E293B"/>
-          <circle cx="81" cy="91" r="2.5" fill="#FFF"/>
-          <circle cx="123" cy="91" r="2.5" fill="#FFF"/>
-          <!-- Nose & Mouth -->
-          <circle cx="100" cy="108" r="5" fill="#F472B6"/>
-          <path d="M92 118 Q100 124 108 118" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-          <!-- Blush -->
-          <ellipse cx="64" cy="108" rx="8" ry="5" fill="#F9A8D4" opacity="0.6"/>
-          <ellipse cx="136" cy="108" rx="8" ry="5" fill="#F9A8D4" opacity="0.6"/>
-          <!-- Paws -->
-          <ellipse cx="78" cy="186" rx="14" ry="8" fill="#E2E8F0"/>
-          <ellipse cx="122" cy="186" rx="14" ry="8" fill="#E2E8F0"/>
+        eyeY = 95;
+        headAndBody = `
+          <g transform="translate(0,${earDroop})">
+            <path d="M74 74 Q54 22 72 12 Q92 18 87 74 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.8"/>
+            <path d="M126 74 Q146 22 128 12 Q108 18 113 74 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.8"/>
+            <path d="M75 66 Q64 32 74 25 Q84 30 82 66 Z" fill="#FBCFE8"/>
+            <path d="M125 66 Q136 32 126 25 Q116 30 118 66 Z" fill="#FBCFE8"/>
+          </g>
+          <ellipse cx="100" cy="159" rx="44" ry="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.8"/>
+          <path d="M68 130 Q100 144 132 130" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round"/>
+          <path d="M118 136 L128 167 L112 164 Z" fill="#059669"/>
+          <path d="M51 100 Q51 52 100 52 Q149 52 149 100 Q147 139 100 141 Q53 139 51 100 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.8"/>
+          <circle cx="100" cy="109" r="5.5" fill="#EC4899"/>
+          <ellipse cx="64" cy="108" rx="8.5" ry="5" fill="#F9A8D4" opacity="${condition === 'great' ? '0.55' : '0.18'}"/>
+          <ellipse cx="136" cy="108" rx="8.5" ry="5" fill="#F9A8D4" opacity="${condition === 'great' ? '0.55' : '0.18'}"/>
+          <ellipse cx="78" cy="188" rx="14" ry="8.5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+          <ellipse cx="122" cy="188" rx="14" ry="8.5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
         `;
       } else {
-        // Hamster
-        bodySVG = `
-          <!-- Ears -->
-          <circle cx="62" cy="66" r="16" fill="#D97706"/>
-          <circle cx="62" cy="66" r="9" fill="#FDE68A"/>
-          <circle cx="138" cy="66" r="16" fill="#D97706"/>
-          <circle cx="138" cy="66" r="9" fill="#FDE68A"/>
-          <!-- Chubby Body -->
-          <ellipse cx="100" cy="134" rx="60" ry="58" fill="#F59E0B"/>
-          <ellipse cx="100" cy="146" rx="44" ry="42" fill="#FEF3C7"/>
-          <!-- Cheeks -->
-          <circle cx="56" cy="112" r="17" fill="#FCD34D"/>
-          <circle cx="144" cy="112" r="17" fill="#FCD34D"/>
-          <!-- Eyes -->
-          <circle class="pet-eye" cx="78" cy="96" r="7.5" fill="#1E293B"/>
-          <circle class="pet-eye" cx="122" cy="96" r="7.5" fill="#1E293B"/>
-          <circle cx="80" cy="93" r="2.5" fill="#FFF"/>
-          <circle cx="124" cy="93" r="2.5" fill="#FFF"/>
-          <!-- Nose -->
-          <ellipse cx="100" cy="108" rx="6" ry="4" fill="#F43F5E"/>
-          <path d="M93 116 Q100 123 107 116" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
-          <!-- Paws -->
-          <ellipse cx="76" cy="186" rx="13" ry="8" fill="#FDE68A"/>
-          <ellipse cx="124" cy="186" rx="13" ry="8" fill="#FDE68A"/>
+        eyeY = 96;
+        headAndBody = `
+          <g transform="translate(0,${earDroop * 0.6})">
+            <circle cx="60" cy="64" r="16" fill="url(#hamGrad)" stroke="#9A3412" stroke-width="2.5"/>
+            <circle cx="60" cy="64" r="9" fill="#FED7AA"/>
+            <circle cx="140" cy="64" r="16" fill="url(#hamGrad)" stroke="#9A3412" stroke-width="2.5"/>
+            <circle cx="140" cy="64" r="9" fill="#FED7AA"/>
+          </g>
+          <ellipse cx="100" cy="136" rx="58" ry="54" fill="url(#hamGrad)" stroke="#9A3412" stroke-width="2.8"/>
+          <ellipse cx="100" cy="150" rx="41" ry="38" fill="url(#creamGrad)"/>
+          <ellipse cx="100" cy="130" rx="49" ry="10" fill="none" stroke="#38BDF8" stroke-width="5.5"/>
+          <circle cx="57" cy="110" r="16" fill="#FDBA74" opacity="0.88"/>
+          <circle cx="143" cy="110" r="16" fill="#FDBA74" opacity="0.88"/>
+          <ellipse cx="100" cy="110" rx="6.5" ry="4.5" fill="#F43F5E"/>
+          <ellipse cx="76" cy="188" rx="13.5" ry="8.5" fill="#FED7AA" stroke="#C2410C" stroke-width="2"/>
+          <ellipse cx="124" cy="188" rx="13.5" ry="8.5" fill="#FED7AA" stroke="#C2410C" stroke-width="2"/>
         `;
       }
 
-      const sunglassesSVG = hasSunglasses ? `
-        <g>
-          <rect x="56" y="79" width="38" height="22" rx="7" fill="#0F172A" stroke="#334155" stroke-width="3"/>
-          <rect x="106" y="79" width="38" height="22" rx="7" fill="#0F172A" stroke="#334155" stroke-width="3"/>
-          <path d="M94 87 L106 87" stroke="#0F172A" stroke-width="4"/>
-          <path d="M62 84 L74 84 M112 84 L124 84" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+      const grimeSVG = isCritical ? `
+        <ellipse cx="64" cy="148" rx="10" ry="5.5" fill="#78350F" opacity="0.65"/>
+        <ellipse cx="132" cy="160" rx="12" ry="6.5" fill="#78350F" opacity="0.6"/>
+        <circle cx="116" cy="114" r="4.5" fill="#57534E" opacity="0.72"/>
+        <g class="fly-anim" transform="translate(150, 62)"><circle r="3.6" fill="#0F172A"/><ellipse cx="-4" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" opacity="0.85"/></g>
+        <g class="fly-anim" transform="translate(36, 94)" style="animation-delay:0.6s"><circle r="3.2" fill="#0F172A"/><ellipse cx="4" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" opacity="0.85"/></g>
+      ` : isThin ? `
+        <circle cx="60" cy="154" r="4.5" fill="#78350F" opacity="0.35"/>
+        <circle cx="138" cy="148" r="3.5" fill="#78350F" opacity="0.3"/>
+      ` : '';
+
+      const sunglassesSVG = equipped.includes('sunglasses') ? `
+        <g transform="translate(0,${eyeY - 90})">
+          <path d="M51 79 Q72 76 94 80 L91 99 Q72 103 54 98 Z" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+          <path d="M106 80 Q128 76 149 79 L146 98 Q128 103 109 99 Z" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+          <path d="M93 85 L107 85" stroke="#0F172A" stroke-width="4.5"/>
+          <path d="M59 84 L74 84 M114 84 L129 84" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
         </g>
       ` : '';
 
-      const hatSVG = hasHat ? `
-        <g transform="translate(0, -10)">
-          <ellipse cx="100" cy="58" rx="52" ry="12" fill="#78350F"/>
-          <path d="M62 56 Q100 16 138 56 Z" fill="#92400E" stroke="#451A03" stroke-width="3"/>
-          <rect x="62" y="47" width="76" height="9" fill="#451A03" rx="3"/>
+      const headphonesSVG = equipped.includes('headphones') ? `
+        <path d="M45 94 A55 50 0 0 1 155 94" fill="none" stroke="#4F46E5" stroke-width="8.5" stroke-linecap="round"/>
+        <rect x="35" y="79" width="16" height="32" rx="8" fill="#3730A3" stroke="#A5B4FC" stroke-width="2.2"/>
+        <rect x="149" y="79" width="16" height="32" rx="8" fill="#3730A3" stroke="#A5B4FC" stroke-width="2.2"/>
+      ` : '';
+
+      const hatSVG = equipped.includes('detective_hat') ? `
+        <g transform="translate(0,-14)">
+          <ellipse cx="100" cy="60" rx="56" ry="12.5" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+          <path d="M60 58 Q100 12 140 58 Z" fill="url(#hatGrad)" stroke="#451A03" stroke-width="3"/>
+          <path d="M60 47 Q100 54 140 47 L140 57 Q100 63 60 57 Z" fill="#451A03"/>
         </g>
       ` : '';
 
-      return `<svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">${capeSVG}${bodySVG}${sunglassesSVG}${hatSVG}</svg>`;
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+          <defs>
+            <linearGradient id="shibaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#C2410C"/></linearGradient>
+            <linearGradient id="catGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+            <linearGradient id="hamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDBA74"/><stop offset="100%" stop-color="#C2410C"/></linearGradient>
+            <linearGradient id="creamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FEF3C7"/></linearGradient>
+            <linearGradient id="capeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+            <linearGradient id="hatGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
+            <radialGradient id="irisGrad" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1E1B4B"/></radialGradient>
+          </defs>
+          <g transform="translate(100,190) scale(${scaleX},${scaleY}) translate(-100,-190)">
+            ${capeSVG}
+            ${headAndBody}
+            ${renderPetEyes(eyeY, condition, isCat)}
+            ${sunglassesSVG}
+            ${headphonesSVG}
+            ${hatSVG}
+            ${grimeSVG}
+          </g>
+        </svg>
+      `;
     }
 
     /**********************************************************************
-     * 4. UI RENDERING
+     * 5. UI RENDERING
      **********************************************************************/
     function renderAll() {
-      // HUD
       document.getElementById('hud-coins').textContent = state.coins;
       document.getElementById('hud-food').textContent = state.food;
       document.getElementById('hud-streak').textContent = state.streak;
 
-      // Pet Stage
+      const cond = getPetCondition();
+      const condMeta = CONDITION_META[cond];
+
       document.getElementById('pet-level').textContent = state.level;
       document.getElementById('pet-name-badge').textContent = state.petName;
-      document.getElementById('pet-avatar-wrap').innerHTML = renderPetSVG(state.petType, state.equippedAccessories);
 
-      // Room background
-      const roomEl = document.getElementById('pet-room');
+      const pill = document.getElementById('condition-pill');
+      pill.textContent = condMeta.label;
+      pill.className = `absolute top-3 right-3 px-2.5 py-1 rounded-2xl font-black text-xs z-10 shadow-sm border ${condMeta.cls}`;
+
+      document.getElementById('critical-badge').classList.toggle('hidden', cond !== 'critical');
+
+      const speech = document.getElementById('pet-speech');
+      if (cond === 'critical') speech.textContent = '我好瘦好污糟…快做 1 關救我！';
+      else if (cond === 'thin') speech.textContent = '兩日冇搵我，我開始變瘦喇…';
+      else if (cond === 'hungry') speech.textContent = '有少少肚餓，一齊做任務啦！';
+      else speech.textContent = `我係${state.petName}，今日狀態滿分！`;
+
+      const wrap = document.getElementById('pet-avatar-wrap');
+      wrap.className = `relative z-10 w-48 h-48 sm:w-56 sm:h-56 flex items-end justify-center pet-state-${cond}`;
+      wrap.innerHTML = renderPetSVG(state.petType, state.equippedAccessories, cond);
+
+      // Room Background
       const bgObj = SHOP_BACKGROUNDS.find(b => b.id === state.equippedBg) || SHOP_BACKGROUNDS[0];
-      roomEl.className = `${bgObj.cssClass} relative h-72 sm:h-80 flex flex-col items-center justify-end pb-5 transition-all duration-500 overflow-hidden select-none cursor-pointer`;
+      const roomEl = document.getElementById('pet-room');
+      roomEl.className = `${bgObj.cssClass} ${cond === 'critical' ? 'room-dim-critical' : ''} relative h-72 sm:h-80 flex flex-col items-center justify-end pb-4 transition-all duration-500 overflow-hidden select-none cursor-pointer`;
       renderRoomDecor(bgObj.id);
 
       // Stats
@@ -933,84 +952,89 @@
       document.getElementById('stat-exp-text').textContent = `${state.exp} / ${expNeeded}`;
       document.getElementById('stat-exp-bar').style.width = `${Math.min(100, (state.exp / expNeeded) * 100)}%`;
 
-      // Daily Progress
       const dailyCap = Math.min(3, state.dailyCompleted);
       document.getElementById('daily-progress-text').textContent = `${dailyCap}/3`;
       document.getElementById('daily-progress-bar').style.width = `${(dailyCap / 3) * 100}%`;
 
-      renderMissionList();
+      renderMissionMap();
       renderShop();
     }
 
     function renderRoomDecor(bgId) {
       const decor = document.getElementById('room-bg-decor');
       if (bgId === 'space') {
-        decor.innerHTML = `<div class="absolute top-6 left-10 text-yellow-200 text-lg opacity-80">✦</div>
-          <div class="absolute top-16 right-16 text-sky-200 text-sm opacity-80">★</div>
-          <div class="absolute bottom-10 left-8 text-3xl opacity-70">🪐</div>
-          <div class="absolute top-24 left-1/4 text-xs text-white opacity-60">•</div>`;
+        decor.innerHTML = `<div class="absolute top-6 left-10 text-yellow-200 text-lg">✦</div><div class="absolute bottom-10 left-8 text-3xl opacity-80">🪐</div><div class="absolute top-20 right-10 text-2xl opacity-70">✨</div>`;
       } else if (bgId === 'camp') {
-        decor.innerHTML = `<div class="absolute bottom-8 left-4 text-4xl opacity-85">🌲</div>
-          <div class="absolute bottom-8 right-5 text-5xl opacity-90">⛺</div>
-          <div class="absolute top-14 left-16 text-3xl opacity-80">☁️</div>`;
+        decor.innerHTML = `<div class="absolute bottom-8 left-4 text-4xl">🌲</div><div class="absolute bottom-8 right-5 text-5xl">⛺</div><div class="absolute top-12 left-16 text-3xl opacity-80">☁️</div>`;
       } else if (bgId === 'gaming') {
-        decor.innerHTML = `<div class="absolute inset-x-0 bottom-0 h-16 bg-fuchsia-500/20 border-t-2 border-cyan-400/50"></div>
-          <div class="absolute bottom-10 left-6 text-3xl opacity-80">🖥️</div>
-          <div class="absolute bottom-10 right-6 text-3xl opacity-80">🕹️</div>`;
+        decor.innerHTML = `<div class="absolute inset-x-0 bottom-0 h-16 bg-fuchsia-500/20 border-t-2 border-cyan-400/60"></div><div class="absolute bottom-10 left-6 text-3xl">🖥️</div><div class="absolute bottom-10 right-6 text-3xl">🕹️</div>`;
       } else {
-        decor.innerHTML = `<div class="absolute top-14 left-10 text-3xl opacity-80">☁️</div>
-          <div class="absolute top-10 right-24 text-2xl opacity-60">☁️</div>`;
+        decor.innerHTML = `<div class="absolute bottom-8 left-6 text-3xl opacity-75">📚</div><div class="absolute bottom-8 right-6 text-3xl opacity-75">🕰️</div>`;
       }
     }
 
-    function renderMissionList() {
-      const qs = getAllQuestions();
-      document.getElementById('count-detective').textContent = `${qs.filter(q => q.category === 'detective').length} 關`;
-      document.getElementById('count-logic').textContent = `${qs.filter(q => q.category === 'logic').length} 關`;
-      document.getElementById('count-mind').textContent = `${qs.filter(q => q.category === 'mind').length} 關`;
-      document.getElementById('total-questions-badge').textContent = `共 ${qs.length} 關`;
+    function setCatFilter(cat) {
+      state.activeCategory = cat;
+      saveState();
+      renderMissionMap();
+    }
+
+    function renderMissionMap() {
+      const allQ = getAllQuestions();
+      ['detective', 'science', 'story', 'logic'].forEach(cat => {
+        const list = allQ.filter(q => q.category === cat);
+        const done = list.filter(q => state.completedIds.includes(q.id)).length;
+        document.getElementById(`cat-prog-${cat}`).textContent = `${done}/${list.length}`;
+        const btn = document.getElementById(`cat-btn-${cat}`);
+        if (state.activeCategory === cat) {
+          btn.className = 'btn-game text-left p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 shadow-sm';
+        } else {
+          btn.className = 'btn-game text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50';
+        }
+      });
+
+      const currentList = allQ.filter(q => q.category === state.activeCategory);
+      document.getElementById('stage-map-title').textContent = `${CATEGORY_META[state.activeCategory].label}（${currentList.length} 關）`;
 
       const listEl = document.getElementById('mission-list');
-      listEl.innerHTML = qs.map(q => {
+      listEl.innerHTML = currentList.map((q, idx) => {
         const done = state.completedIds.includes(q.id);
-        const meta = CATEGORY_META[q.category] || CATEGORY_META.detective;
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-indigo-300'} transition-all">
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-white border border-slate-200">${meta.label.split(' ')[0]}</span>
-                <span class="font-bold text-slate-800 text-sm truncate">${q.title}</span>
-                ${done ? '<span class="text-xs font-black text-emerald-600">✓ 已完成</span>' : ''}
-              </div>
+              <div class="text-[11px] font-black ${done ? 'text-emerald-600' : 'text-slate-400'}">第 ${idx + 1} 關 ${done ? '・已通關 ✓' : ''}</div>
+              <div class="font-bold text-slate-800 text-sm truncate">${q.title}</div>
             </div>
-            <button onclick="openQuiz('${q.id}')" class="btn-game shrink-0 px-3.5 py-1.5 rounded-xl font-black text-xs ${done ? 'bg-white text-emerald-700 border border-emerald-300' : 'bg-indigo-600 text-white shadow-chunky-indigo'}">
-              ${done ? '再玩' : '挑戰'}
+            <button onclick="openQuiz('${q.id}')" class="btn-game shrink-0 px-3 py-1.5 rounded-xl text-xs font-black ${done ? 'bg-white text-emerald-700 border border-emerald-300' : 'bg-indigo-600 text-white shadow-chunky-indigo'}">
+              ${done ? '重溫' : '挑戰'}
             </button>
           </div>
         `;
       }).join('');
     }
 
+    function startNextUncompleted() {
+      const pool = getAllQuestions().filter(q => q.category === state.activeCategory);
+      const next = pool.find(q => !state.completedIds.includes(q.id)) || pool[Math.floor(Math.random() * pool.length)];
+      if (next) openQuiz(next.id);
+    }
+
     function renderShop() {
-      const accEl = document.getElementById('shop-accessories');
-      accEl.innerHTML = SHOP_ACCESSORIES.map(item => {
+      document.getElementById('shop-accessories').innerHTML = SHOP_ACCESSORIES.map(item => {
         const unlocked = state.unlockedAccessories.includes(item.id);
         const equipped = state.equippedAccessories.includes(item.id);
         return `
           <div class="border-2 ${equipped ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white'} rounded-2xl p-3 flex flex-col items-center text-center">
-            <div class="text-4xl mb-1.5">${item.icon}</div>
-            <div class="font-black text-slate-800 text-sm">${item.name}</div>
-            <div class="text-xs text-slate-500 mb-3">${item.desc}</div>
+            <div class="text-3xl mb-1">${item.icon}</div>
+            <div class="font-black text-slate-800 text-xs sm:text-sm mb-2">${item.name}</div>
             ${unlocked
-              ? `<button onclick="toggleAccessory('${item.id}')" class="btn-game w-full py-2 rounded-xl text-xs font-black ${equipped ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">${equipped ? '已穿戴 (除下)' : '穿戴'}</button>`
-              : `<button onclick="buyAccessory('${item.id}')" class="btn-game w-full py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-500 text-amber-950">🪙 ${item.price} 購買</button>`
-            }
+              ? `<button onclick="toggleAccessory('${item.id}')" class="btn-game w-full py-1.5 rounded-xl text-xs font-black ${equipped ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">${equipped ? '已穿戴' : '穿戴'}</button>`
+              : `<button onclick="buyAccessory('${item.id}')" class="btn-game w-full py-1.5 rounded-xl text-xs font-black bg-amber-400 text-amber-950">🪙 ${item.price}</button>`}
           </div>
         `;
       }).join('');
 
-      const bgEl = document.getElementById('shop-backgrounds');
-      bgEl.innerHTML = SHOP_BACKGROUNDS.map(bg => {
+      document.getElementById('shop-backgrounds').innerHTML = SHOP_BACKGROUNDS.map(bg => {
         const unlocked = state.unlockedBgs.includes(bg.id);
         const equipped = state.equippedBg === bg.id;
         return `
@@ -1019,239 +1043,136 @@
             <div class="font-black text-slate-800 text-xs sm:text-sm mb-2">${bg.name}</div>
             ${unlocked
               ? `<button onclick="equipBg('${bg.id}')" class="btn-game w-full py-1.5 rounded-xl text-xs font-black ${equipped ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">${equipped ? '使用中' : '套用'}</button>`
-              : `<button onclick="buyBg('${bg.id}')" class="btn-game w-full py-1.5 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-500 text-amber-950">🪙 ${bg.price}</button>`
-            }
+              : `<button onclick="buyBg('${bg.id}')" class="btn-game w-full py-1.5 rounded-xl text-xs font-black bg-amber-400 text-amber-950">🪙 ${bg.price}</button>`}
           </div>
         `;
       }).join('');
     }
 
     /**********************************************************************
-     * 5. INTERACTIONS: PET, TABS, SHOP
+     * 6. INTERACTIONS, SHOP, & QUIZ
      **********************************************************************/
     function switchTab(tab) {
       const mBtn = document.getElementById('tab-btn-missions');
       const sBtn = document.getElementById('tab-btn-shop');
-      const mView = document.getElementById('tab-missions');
-      const sView = document.getElementById('tab-shop');
-
-      if (tab === 'missions') {
-        mView.classList.remove('hidden');
-        sView.classList.add('hidden');
-        mBtn.className = 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all bg-indigo-600 text-white shadow-sm';
-        sBtn.className = 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100';
-      } else {
-        mView.classList.add('hidden');
-        sView.classList.remove('hidden');
-        sBtn.className = 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all bg-indigo-600 text-white shadow-sm';
-        mBtn.className = 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100';
-      }
+      document.getElementById('tab-missions').classList.toggle('hidden', tab !== 'missions');
+      document.getElementById('tab-shop').classList.toggle('hidden', tab !== 'shop');
+      mBtn.className = tab === 'missions' ? 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base bg-indigo-600 text-white shadow-sm' : 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base text-slate-600 hover:bg-slate-100';
+      sBtn.className = tab === 'shop' ? 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base bg-indigo-600 text-white shadow-sm' : 'flex-1 py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base text-slate-600 hover:bg-slate-100';
     }
 
-    function spawnFloatingFX(text, colorClass = 'text-amber-500') {
-      const layer = document.getElementById('fx-layer');
+    function triggerBounce() {
+      const wrap = document.getElementById('pet-avatar-wrap');
+      wrap.classList.add('pet-happy-bounce');
+      setTimeout(() => wrap.classList.remove('pet-happy-bounce'), 650);
+    }
+
+    function spawnFX(text, color = 'text-amber-500') {
       const el = document.createElement('div');
-      el.className = `floating-fx ${colorClass} text-xl left-1/2 -translate-x-1/2 top-1/2`;
+      el.className = `floating-fx ${color} text-xl left-1/2 -translate-x-1/2 top-1/2`;
       el.textContent = text;
-      layer.appendChild(el);
+      document.getElementById('fx-layer').appendChild(el);
       setTimeout(() => el.remove(), 1100);
     }
 
-    function triggerPetBounce() {
-      const wrap = document.getElementById('pet-avatar-wrap');
-      wrap.classList.remove('pet-idle', 'pet-happy');
-      void wrap.offsetWidth;
-      wrap.classList.add('pet-happy');
-      setTimeout(() => {
-        wrap.classList.remove('pet-happy');
-        wrap.classList.add('pet-idle');
-      }, 650);
-    }
-
     function interactPet(action) {
-      const speech = document.getElementById('pet-speech');
       if (action === 'feed') {
-        if (state.food <= 0) {
-          showToast('狗糧唔夠喇！去做閱讀任務賺食物啦 🍖', '😅');
-          speech.textContent = '好肚餓呀～做一關閱讀就有糧食！';
-          return;
-        }
+        if (state.food <= 0) return showToast('狗糧唔夠，快去做閱讀任務賺糧食！', '🍖');
         state.food -= 1;
         state.hunger = Math.min(100, state.hunger + 22);
-        state.happiness = Math.min(100, state.happiness + 8);
+        state.happiness = Math.min(100, state.happiness + 10);
         gainExp(15);
-        speech.textContent = '好好味呀！多謝你！😋';
-        spawnFloatingFX('+22 飽肚', 'text-orange-500');
+        spawnFX('+22 飽肚', 'text-orange-500');
       } else if (action === 'play') {
         state.happiness = Math.min(100, state.happiness + 15);
-        state.hunger = Math.max(10, state.hunger - 4);
         gainExp(10);
-        speech.textContent = '好開心！一齊去解謎啦！🎾';
-        spawnFloatingFX('💖 +15', 'text-pink-500');
+        spawnFX('💖 +15', 'text-pink-500');
       } else if (action === 'clean') {
         state.happiness = Math.min(100, state.happiness + 12);
-        speech.textContent = '香噴噴～好乾淨舒服！✨';
-        spawnFloatingFX('🫧 香噴噴', 'text-sky-500');
+        spawnFX('🫧 香噴噴', 'text-sky-500');
       } else {
-        state.happiness = Math.min(100, state.happiness + 5);
-        speech.textContent = `我係${state.petName}，最鍾意陪你睇故事！`;
-        spawnFloatingFX('💖', 'text-rose-500');
+        spawnFX('💖', 'text-rose-500');
       }
-      triggerPetBounce();
+      triggerBounce();
       saveState();
       renderAll();
     }
 
-    function gainExp(amount) {
-      state.exp += amount;
-      const needed = state.level * 100;
-      if (state.exp >= needed) {
-        state.exp -= needed;
-        state.level += 1;
-        state.coins += 30;
-        showToast(`恭喜升級到 Lv.${state.level}！額外獎勵 30 金幣！`, '🎉');
-        fireConfetti();
-      }
+    function buyReviveMeal() {
+      if (state.coins < 50) return showToast('金幣唔夠（需要 50 金幣），做兩關就儲到！', '🪙');
+      state.coins -= 50;
+      revivePetToGreat();
+      state.hunger = 100;
+      state.happiness = 100;
+      saveState();
+      renderAll();
+      triggerBounce();
+      fireConfetti();
+      showToast('拍檔已食完特效營養餐，滿血復活！', '🍱');
     }
 
     function buyAccessory(id) {
       const item = SHOP_ACCESSORIES.find(i => i.id === id);
-      if (!item || state.coins < item.price) {
-        showToast('金幣唔夠，挑戰多一關就儲到喇！', '🪙');
-        return;
-      }
+      if (state.coins < item.price) return showToast('金幣唔夠！', '🪙');
       state.coins -= item.price;
       state.unlockedAccessories.push(id);
       state.equippedAccessories.push(id);
-      saveState();
-      renderAll();
-      triggerPetBounce();
-      showToast(`成功解鎖「${item.name}」！`, '😎');
+      saveState(); renderAll(); triggerBounce();
+      showToast(`已解鎖「${item.name}」！`, '😎');
     }
 
     function toggleAccessory(id) {
-      if (state.equippedAccessories.includes(id)) {
-        state.equippedAccessories = state.equippedAccessories.filter(x => x !== id);
-      } else {
-        state.equippedAccessories.push(id);
-      }
-      saveState();
-      renderAll();
-      triggerPetBounce();
+      state.equippedAccessories = state.equippedAccessories.includes(id)
+        ? state.equippedAccessories.filter(x => x !== id)
+        : [...state.equippedAccessories, id];
+      saveState(); renderAll(); triggerBounce();
     }
 
     function buyBg(id) {
       const bg = SHOP_BACKGROUNDS.find(b => b.id === id);
-      if (!bg || state.coins < bg.price) {
-        showToast('金幣唔夠，挑戰多一關就儲到喇！', '🪙');
-        return;
-      }
+      if (state.coins < bg.price) return showToast('金幣唔夠！', '🪙');
       state.coins -= bg.price;
       state.unlockedBgs.push(id);
       state.equippedBg = id;
-      saveState();
-      renderAll();
-      showToast(`成功解鎖「${bg.name}」！`, '🏠');
+      saveState(); renderAll();
+      showToast(`已解鎖「${bg.name}」！`, '🏠');
     }
 
-    function equipBg(id) {
-      state.equippedBg = id;
-      saveState();
-      renderAll();
+    function equipBg(id) { state.equippedBg = id; saveState(); renderAll(); }
+
+    function gainExp(amt) {
+      state.exp += amt;
+      const needed = state.level * 100;
+      if (state.exp >= needed) {
+        state.exp -= needed;
+        state.level += 1;
+        state.coins += 35;
+        showToast(`升級至 Lv.${state.level}！獲贈 35 金幣！`, '🎉');
+        fireConfetti();
+      }
     }
 
-    /**********************************************************************
-     * 6. PET SELECTOR MODAL
-     **********************************************************************/
-    let tempPetType = state.petType;
-
-    function openPetSelector(isFirstTime) {
-      tempPetType = state.petType;
-      document.getElementById('pet-name-input').value = state.petName;
-      document.getElementById('pet-cancel-btn').classList.toggle('hidden', isFirstTime);
-      renderPetChoiceGrid();
-      const modal = document.getElementById('modal-pet-select');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePetSelector() {
-      const modal = document.getElementById('modal-pet-select');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderPetChoiceGrid() {
-      const grid = document.getElementById('pet-choice-grid');
-      grid.innerHTML = Object.values(PET_TYPES).map(p => {
-        const selected = tempPetType === p.id;
-        return `
-          <button type="button" onclick="selectTempPet('${p.id}')" class="p-3 rounded-2xl border-2 transition-all flex flex-col items-center ${selected ? 'border-indigo-500 bg-indigo-50 scale-105 shadow-sm' : 'border-slate-200 bg-white hover:bg-slate-50'}">
-            <div class="w-16 h-16 mb-1">${renderPetSVG(p.id, [])}</div>
-            <span class="font-black text-sm text-slate-800">${p.label}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectTempPet(id) {
-      tempPetType = id;
-      document.getElementById('pet-name-input').value = PET_TYPES[id].defaultName;
-      renderPetChoiceGrid();
-    }
-
-    function confirmPetSelection() {
-      const nameInput = document.getElementById('pet-name-input').value.trim();
-      state.petType = tempPetType;
-      state.petName = nameInput || PET_TYPES[tempPetType].defaultName;
-      state.initialized = true;
-      saveState();
-      closePetSelector();
-      renderAll();
-      triggerPetBounce();
-      showToast(`${state.petName} 準備好陪你一齊玩喇！`, '🐾');
-    }
-
-    /**********************************************************************
-     * 7. READING MISSION QUIZ
-     **********************************************************************/
-    function startCategoryMission(category) {
-      const pool = getAllQuestions().filter(q => q.category === category);
-      const uncompleted = pool.filter(q => !state.completedIds.includes(q.id));
-      const target = uncompleted.length > 0 ? uncompleted[0] : pool[Math.floor(Math.random() * pool.length)];
-      if (target) openQuiz(target.id);
-    }
-
+    // Quiz
     function openQuiz(id) {
       const q = getAllQuestions().find(item => item.id === id);
       if (!q) return;
       activeQuestion = q;
       currentAttemptWrong = false;
-
-      const meta = CATEGORY_META[q.category] || CATEGORY_META.detective;
-      document.getElementById('quiz-cat-badge').textContent = meta.label;
+      document.getElementById('quiz-cat-badge').textContent = CATEGORY_META[q.category].label;
       document.getElementById('quiz-title').textContent = q.title;
       document.getElementById('quiz-passage').textContent = q.passage;
       document.getElementById('quiz-question').textContent = q.question;
       applyQuizFontSize();
-
-      const fb = document.getElementById('quiz-feedback');
-      fb.classList.add('hidden');
-      document.getElementById('quiz-retry-btn').classList.add('hidden');
-      document.getElementById('quiz-next-btn').classList.add('hidden');
-
+      document.getElementById('quiz-feedback').classList.add('hidden');
       renderQuizOptions(q);
-
       const modal = document.getElementById('modal-quiz');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
     function renderQuizOptions(q) {
       const letters = ['A', 'B', 'C', 'D'];
-      const optEl = document.getElementById('quiz-options');
-      optEl.innerHTML = q.options.map((opt, idx) => `
-        <button onclick="submitAnswer(${idx})" id="quiz-opt-${idx}" class="btn-game text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 font-bold text-slate-800 flex items-center gap-3 transition-all">
+      document.getElementById('quiz-options').innerHTML = q.options.map((opt, idx) => `
+        <button id="qopt-${idx}" onclick="submitAnswer(${idx})" class="btn-game text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 font-bold text-slate-800 flex items-center gap-3">
           <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
           <span>${opt}</span>
         </button>
@@ -1260,179 +1181,140 @@
 
     function submitAnswer(idx) {
       if (!activeQuestion) return;
-      const isCorrect = idx === activeQuestion.answer;
+      const correct = idx === activeQuestion.answer;
+      activeQuestion.options.forEach((_, i) => document.getElementById(`qopt-${i}`).disabled = true);
       const fb = document.getElementById('quiz-feedback');
-      const fbTitle = document.getElementById('quiz-feedback-title');
-      const fbText = document.getElementById('quiz-feedback-text');
-      const retryBtn = document.getElementById('quiz-retry-btn');
-      const nextBtn = document.getElementById('quiz-next-btn');
-
-      // Disable all option buttons
-      activeQuestion.options.forEach((_, i) => {
-        const b = document.getElementById(`quiz-opt-${i}`);
-        if (b) b.disabled = true;
-      });
+      const ft = document.getElementById('quiz-feedback-title');
+      const fx = document.getElementById('quiz-feedback-text');
+      const rb = document.getElementById('quiz-retry-btn');
+      const nb = document.getElementById('quiz-next-btn');
 
       fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300');
-      const chosenBtn = document.getElementById(`quiz-opt-${idx}`);
-
-      if (isCorrect) {
-        if (chosenBtn) chosenBtn.className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 flex items-center gap-3';
+      if (correct) {
+        document.getElementById(`qopt-${idx}`).className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 flex items-center gap-3';
         fb.classList.add('bg-emerald-50', 'border-emerald-300');
-        fbTitle.textContent = '🎉 答啱喇！小偵探超犀利！';
-        fbTitle.className = 'font-black text-base mb-1 text-emerald-800';
-        fbText.textContent = activeQuestion.explanation;
-        fbText.className = 'text-sm leading-relaxed text-emerald-900';
-        retryBtn.classList.add('hidden');
-        nextBtn.classList.remove('hidden');
+        ft.textContent = '🎉 答啱喇！小偵探推理滿分！';
+        ft.className = 'font-black text-base mb-1 text-emerald-800';
+        fx.textContent = activeQuestion.explanation;
+        fx.className = 'text-sm leading-relaxed text-emerald-900';
+        rb.classList.add('hidden'); nb.classList.remove('hidden');
 
-        // Rewards
-        if (!currentAttemptWrong) state.totalCorrect += 1;
-        state.totalAnswered += 1;
         const firstTime = !state.completedIds.includes(activeQuestion.id);
-        const coinReward = firstTime ? 25 : 10;
-        const foodReward = firstTime ? 2 : 1;
-        const expReward = firstTime ? 40 : 15;
-
-        state.coins += coinReward;
-        state.food += foodReward;
+        if (firstTime) {
+          state.completedIds.push(activeQuestion.id);
+          state.totalFirstAttempts += 1;
+          if (!currentAttemptWrong) state.totalFirstCorrect += 1;
+        }
+        const wasBad = getPetCondition() !== 'great';
+        revivePetToGreat();
+        const coinR = firstTime ? 30 : 12;
+        const foodR = firstTime ? 2 : 1;
+        state.coins += coinR; state.food += foodR;
         state.dailyCompleted += 1;
-        if (firstTime) state.completedIds.push(activeQuestion.id);
-        gainExp(expReward);
-
-        saveState();
-        renderAll();
-        fireConfetti();
-        showToast(`獲得 🪙${coinReward}、🍖${foodReward}、⭐+${expReward} EXP！`, '🎁');
+        gainExp(firstTime ? 45 : 15);
+        saveState(); renderAll(); fireConfetti();
+        showToast(wasBad ? `拍檔滿血復活！＋🪙${coinR} 🍖${foodR}` : `獲得 🪙${coinR}、🍖${foodR}！`, '🎁');
       } else {
         currentAttemptWrong = true;
-        if (chosenBtn) chosenBtn.className = 'p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-800 flex items-center gap-3';
+        document.getElementById(`qopt-${idx}`).className = 'p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-800 flex items-center gap-3';
         fb.classList.add('bg-amber-50', 'border-amber-300');
-        fbTitle.textContent = '差少少咋！再睇清楚條問題嘅關鍵詞～';
-        fbTitle.className = 'font-black text-base mb-1 text-amber-800';
-        fbText.textContent = '小貼士：可以用手指指住短文，搵下同問題最似嘅句子！';
-        fbText.className = 'text-sm leading-relaxed text-amber-900';
-        retryBtn.classList.remove('hidden');
-        nextBtn.classList.add('hidden');
+        ft.textContent = '差少少！小心入面嘅干擾選項～';
+        ft.className = 'font-black text-base mb-1 text-amber-800';
+        fx.textContent = '提示：返去短文睇多次主角嘅動作同因果關係，唔好淨係搵相同字眼！';
+        fx.className = 'text-sm leading-relaxed text-amber-900';
+        rb.classList.remove('hidden'); nb.classList.add('hidden');
       }
     }
 
-    function retryQuestion() {
-      if (!activeQuestion) return;
-      document.getElementById('quiz-feedback').classList.add('hidden');
-      renderQuizOptions(activeQuestion);
-    }
-
-    function closeQuiz() {
-      const modal = document.getElementById('modal-quiz');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeQuestion = null;
-    }
-
-    function toggleFontSize() {
-      state.fontSize = state.fontSize === 'normal' ? 'large' : 'normal';
-      applyQuizFontSize();
-      saveState();
-    }
-
+    function retryQuestion() { document.getElementById('quiz-feedback').classList.add('hidden'); renderQuizOptions(activeQuestion); }
+    function closeQuiz() { const m = document.getElementById('modal-quiz'); m.classList.add('hidden'); m.classList.remove('flex'); activeQuestion = null; }
+    function toggleFontSize() { state.fontSize = state.fontSize === 'normal' ? 'large' : 'normal'; applyQuizFontSize(); saveState(); }
     function applyQuizFontSize() {
       const p = document.getElementById('quiz-passage');
-      const btn = document.getElementById('font-size-btn');
-      if (state.fontSize === 'large') {
-        p.className = 'text-slate-800 leading-loose font-medium text-lg sm:text-xl';
-        btn.textContent = '字體：大';
-      } else {
-        p.className = 'text-slate-800 leading-loose font-medium text-base';
-        btn.textContent = '字體：中';
-      }
+      p.className = state.fontSize === 'large' ? 'text-slate-800 leading-loose font-medium text-lg sm:text-xl' : 'text-slate-800 leading-loose font-medium text-base';
+      document.getElementById('font-size-btn').textContent = state.fontSize === 'large' ? '字體：大' : '字體：中';
     }
 
-    /**********************************************************************
-     * 8. PARENT LOCK & PANEL
-     **********************************************************************/
+    // Pet Selector
+    let tempPet = state.petType;
+    function openPetSelector(first) {
+      tempPet = state.petType;
+      document.getElementById('pet-name-input').value = state.petName;
+      document.getElementById('pet-cancel-btn').classList.toggle('hidden', first);
+      renderPetChoiceGrid();
+      const m = document.getElementById('modal-pet-select'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePetSelector() { const m = document.getElementById('modal-pet-select'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function renderPetChoiceGrid() {
+      document.getElementById('pet-choice-grid').innerHTML = Object.values(PET_TYPES).map(p => `
+        <button type="button" onclick="tempPet='${p.id}';document.getElementById('pet-name-input').value='${p.defaultName}';renderPetChoiceGrid();" class="p-3 rounded-2xl border-2 ${tempPet === p.id ? 'border-indigo-500 bg-indigo-50 scale-105' : 'border-slate-200 bg-white'} flex flex-col items-center transition-all">
+          <div class="w-16 h-16 mb-1">${renderPetSVG(p.id, [], 'great')}</div>
+          <span class="font-black text-xs text-slate-800">${p.label}</span>
+        </button>
+      `).join('');
+    }
+    function confirmPetSelection() {
+      state.petType = tempPet;
+      state.petName = document.getElementById('pet-name-input').value.trim() || PET_TYPES[tempPet].defaultName;
+      state.initialized = true;
+      saveState(); closePetSelector(); renderAll(); triggerBounce();
+    }
+
+    // Parent Lock & Panel
     function openParentLock() {
-      const a = Math.floor(Math.random() * 8) + 3;
-      const b = Math.floor(Math.random() * 6) + 2;
+      const a = Math.floor(Math.random() * 7) + 4;
+      const b = Math.floor(Math.random() * 6) + 3;
       mathAnswer = a * b;
       document.getElementById('math-lock-q').textContent = `${a} × ${b} = ?`;
       document.getElementById('math-lock-input').value = '';
-      const modal = document.getElementById('modal-parent-lock');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const m = document.getElementById('modal-parent-lock'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
-    function closeParentLock() {
-      const modal = document.getElementById('modal-parent-lock');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
+    function closeParentLock() { const m = document.getElementById('modal-parent-lock'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function verifyParentLock() {
-      const val = parseInt(document.getElementById('math-lock-input').value, 10);
-      if (val === mathAnswer) {
+      if (parseInt(document.getElementById('math-lock-input').value, 10) === mathAnswer) {
         closeParentLock();
         openParentPanel();
-      } else {
-        showToast('答案唔啱，請家長再試一次！', '🔒');
-      }
+      } else { showToast('答案唔啱！', '🔒'); }
     }
-
     function openParentPanel() {
-      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
-      document.getElementById('pstat-total').textContent = state.totalAnswered;
+      const acc = state.totalFirstAttempts > 0 ? Math.round((state.totalFirstCorrect / state.totalFirstAttempts) * 100) : 0;
+      document.getElementById('pstat-completed').textContent = `${state.completedIds.length}/${getAllQuestions().length}`;
       document.getElementById('pstat-accuracy').textContent = `${acc}%`;
       document.getElementById('pstat-streak').textContent = `${state.streak}日`;
       document.getElementById('custom-q-count').textContent = state.customQuestions.length;
-
-      const modal = document.getElementById('modal-parent-panel');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const m = document.getElementById('modal-parent-panel'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
-    function closeParentPanel() {
-      const modal = document.getElementById('modal-parent-panel');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function closeParentPanel() { const m = document.getElementById('modal-parent-panel'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function simulateCondition(cond) {
+      state.forcedCondition = cond === 'great' ? null : cond;
+      if (cond === 'great') revivePetToGreat();
+      saveState(); renderAll();
+      showToast(`已切換預覽：${CONDITION_META[cond].label}`, '🎭');
     }
-
     function addCustomQuestion(e) {
       e.preventDefault();
-      const newQ = {
+      state.customQuestions.push({
         id: 'c_' + Date.now(),
         title: document.getElementById('cq-title').value.trim(),
         category: document.getElementById('cq-cat').value,
         passage: document.getElementById('cq-passage').value.trim(),
         question: document.getElementById('cq-question').value.trim(),
-        options: [
-          document.getElementById('cq-opt0').value.trim(),
-          document.getElementById('cq-opt1').value.trim(),
-          document.getElementById('cq-opt2').value.trim(),
-          document.getElementById('cq-opt3').value.trim()
-        ],
+        options: [0,1,2,3].map(i => document.getElementById(`cq-opt${i}`).value.trim()),
         answer: parseInt(document.getElementById('cq-answer').value, 10),
         explanation: document.getElementById('cq-explain').value.trim()
-      };
-      state.customQuestions.push(newQ);
-      saveState();
-      renderAll();
+      });
+      saveState(); renderAll();
       document.getElementById('custom-q-count').textContent = state.customQuestions.length;
       e.target.reset();
-      showToast('新題目已加入關卡題庫！', '✅');
+      showToast('新題目已加入！', '✅');
     }
-
     function resetAllProgress() {
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(defaultState);
-      closeParentPanel();
-      renderAll();
-      openPetSelector(true);
-      showToast('已重設所有遊戲進度', '🔄');
+      closeParentPanel(); renderAll(); openPetSelector(true);
     }
 
-    /**********************************************************************
-     * 9. TOAST & CONFETTI HELPERS
-     **********************************************************************/
+    // Toast & Confetti
     let toastTimer = null;
     function showToast(text, icon = '✨') {
       const box = document.getElementById('toast-box');
@@ -1442,51 +1324,24 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
     }
-
     function fireConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
       const colors = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#6366F1'];
-      const particles = Array.from({ length: 55 }, () => ({
-        x: canvas.width / 2,
-        y: canvas.height / 2,
-        vx: (Math.random() - 0.5) * 14,
-        vy: Math.random() * -14 - 4,
-        size: Math.random() * 8 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 65
-      }));
-
+      const ps = Array.from({ length: 50 }, () => ({ x: c.width / 2, y: c.height / 2, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -14 - 4, size: Math.random() * 8 + 4, color: colors[Math.floor(Math.random() * colors.length)], life: 60 }));
       function step() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, c.width, c.height);
         let alive = false;
-        particles.forEach(p => {
-          if (p.life > 0) {
-            alive = true;
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.45;
-            p.life--;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, p.size, p.size);
-          }
-        });
-        if (alive) requestAnimationFrame(step);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ps.forEach(p => { if (p.life > 0) { alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.45; p.life--; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); } });
+        if (alive) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
       }
       step();
     }
 
-    /**********************************************************************
-     * 10. INITIALIZATION
-     **********************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
-      if (!state.initialized) {
-        openPetSelector(true);
-      }
+      if (!state.initialized) openPetSelector(true);
     });
   </script>
 </body>
