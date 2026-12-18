@@ -1,70 +1,781 @@
-function renderBg() {
-  const bg = document.getElementById("bgSvg");
-  const mood = getMoodState();
-  const lampColor = mood === "critical" ? "rgba(244,63,94,0.28)" : mood === "thin" ? "rgba(148,163,184,0.18)" : "rgba(251,191,36,0.24)";
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寵物閱讀小偵探 V3.0｜P4–P5 中文微閱讀電子寵物</title>
+  <style>
+    :root {
+      --bg-0: #070d19;
+      --card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang HK", system-ui, -apple-system, sans-serif;
+      background: var(--bg-0);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app { max-width: 1220px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    .hud {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px;
+      backdrop-filter: blur(12px);
+    }
+    .brand { font-weight: 900; font-size: 1.15rem; letter-spacing: 0.03em; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: rgba(30, 41, 59, 0.92); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
+    }
+    .pill.gold { color: var(--gold); }
+    .pill.exp { color: var(--accent); }
+    .pill.ok { color: var(--emerald); }
+    .pill.warn { color: var(--rose); }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: #1e293b; color: var(--text);
+      padding: 8px 13px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button:hover { background: #334155; }
+    button:active { transform: translateY(2px); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.gold-btn { background: #b45309; border-color: #fbbf24; }
+    .grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 14px; }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; position: relative; overflow: hidden;
+    }
+    .stage {
+      position: relative; height: 365px; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); user-select: none; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter 0.35s ease; }
+    .stage.mood-hungry .bg-svg { filter: saturate(0.8) brightness(0.88); }
+    .stage.mood-thin .bg-svg { filter: saturate(0.58) brightness(0.76) contrast(1.06); }
+    .stage.mood-critical .bg-svg { filter: saturate(0.38) brightness(0.64) hue-rotate(-14deg); }
+    .speech {
+      position: absolute; top: 14px; left: 14px; max-width: 72%;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.55);
+      padding: 8px 13px; border-radius: 14px; font-size: 0.9rem; z-index: 6;
+    }
+    .sos-badge {
+      position: absolute; top: 14px; right: 14px; background: #e11d48; color: #fff;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; display: none; z-index: 7;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .pet-wrap {
+      position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.28s ease; z-index: 4; margin-top: 26px;
+    }
+    .pet-wrap.state-great { animation: idleFloat 2.4s ease-in-out infinite; }
+    .pet-wrap.state-hungry { animation: knockShake 1.8s ease-in-out infinite; }
+    .pet-wrap.state-thin { transform: scale(0.83) translateY(14px); }
+    .pet-wrap.state-critical { transform: scale(0.75) translateY(24px) rotate(-7deg); }
+    .pet-wrap.bounce { animation: bounce 0.45s ease; }
+    @keyframes idleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes knockShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-20px) scale(1.06); } }
+    .overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+    .smudge {
+      position: absolute; width: 46px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(113, 63, 18, 0.82), rgba(113, 63, 18, 0));
+    }
+    .soap {
+      position: absolute; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(186, 230, 253, 0.72));
+      border: 1px solid rgba(255,255,255,0.85);
+      animation: popFade 0.65s ease forwards;
+    }
+    @keyframes popFade { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.45); opacity: 0; } }
+    .fly {
+      position: absolute; font-size: 0.9rem;
+      animation: flyOrbit 2.2s linear infinite;
+    }
+    @keyframes flyOrbit {
+      0% { transform: translate(0,0); }
+      50% { transform: translate(16px,-10px); }
+      100% { transform: translate(0,0); }
+    }
+    .fx-float {
+      position: absolute; pointer-events: none; font-weight: 900; font-size: 1rem;
+      animation: floatUp 0.95s ease forwards; z-index: 12;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-52px) scale(1.18); }
+    }
+    .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .meter { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+    .meter label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); width: 100%; }
+    .food-dock { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .food-item {
+      background: #1e293b; border: 1px dashed #38bdf8; border-radius: 12px;
+      padding: 8px 12px; font-size: 0.86rem; font-weight: 700; cursor: grab; user-select: none; touch-action: none;
+    }
+    .drag-ghost {
+      position: fixed; pointer-events: none; z-index: 999; font-size: 2.2rem; transform: translate(-50%, -50%); display: none;
+    }
+    .passage {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; line-height: 1.9; font-size: 1rem; margin: 10px 0;
+    }
+    .passage.large { font-size: 1.18rem; }
+    .choices { display: grid; gap: 8px; }
+    .choice { text-align: left; padding: 11px 14px; border-radius: 12px; background: #1e293b; border: 1px solid var(--border); }
+    .choice.correct { background: rgba(16, 185, 129, 0.25); border-color: #34d399; }
+    .choice.wrong { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; }
+    .sub-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 8px; }
+    .drawer { display: none; margin-top: 12px; }
+    .drawer.open { display: block; }
+    .level-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, textarea {
+      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-family: inherit;
+    }
+    input[type="number"] { width: 84px; font-weight: 700; }
+    .custom-form { display: grid; gap: 8px; margin-top: 10px; }
+    .custom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .custom-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="drag-ghost" id="dragGhost">🍖</div>
+  <div class="app">
+    <header class="hud">
+      <div class="brand">🕵️ 寵物閱讀小偵探 V3.0</div>
+      <div class="stats">
+        <span class="pill gold" id="coinsPill">🪙 0</span>
+        <span class="pill exp" id="expPill">⚡ EXP 0 (Lv.1)</span>
+        <span class="pill" id="comboPill">🔥 連擊 0</span>
+        <span class="pill" id="clearedPill">✅ 已破 0/200</span>
+        <span class="pill ok" id="statePill">狀態：精神奕奕</span>
+      </div>
+      <div class="btns">
+        <button id="toggleShopBtn">🛒 商店與裝備</button>
+        <button id="toggleParentBtn">🔒 家長後台</button>
+        <button id="fontBtn">🔤 放大字體</button>
+      </div>
+    </header>
 
-  if (state.theme === "space") {
-    bg.innerHTML = `
-      <defs>
-        <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#030712"/><stop offset="65%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="365" fill="url(#spSky)"/>
-      <circle cx="150" cy="95" r="72" fill="rgba(168,85,247,0.24)"/>
-      <circle cx="515" cy="80" r="42" fill="rgba(56,189,248,0.18)"/>
-      <circle cx="90" cy="60" r="2.2" fill="#fff"/><circle cx="290" cy="48" r="2" fill="#fde047"/><circle cx="460" cy="130" r="2.5" fill="#bae6fd"/>
-      <path d="M24 365 L96 272 L544 272 L616 365 Z" fill="#1e293b" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-      <rect x="140" y="295" width="360" height="10" rx="5" fill="#38bdf8" opacity="0.35"/>
-    `;
-  } else if (state.theme === "camp") {
-    bg.innerHTML = `
-      <defs>
-        <linearGradient id="cpSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#090d16"/><stop offset="60%" stop-color="#134e4a"/><stop offset="100%" stop-color="#064e3b"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="365" fill="url(#cpSky)"/>
-      <polygon points="0,305 130,155 265,305" fill="#0f766e" opacity="0.65"/>
-      <polygon points="370,305 520,135 640,305" fill="#115e59" opacity="0.7"/>
-      <rect x="0" y="292" width="640" height="73" fill="#052e16"/>
-      <ellipse cx="320" cy="316" rx="120" ry="22" fill="${lampColor}"/>
-      <polygon points="304,316 320,278 336,316" fill="#f97316"/><circle cx="320" cy="284" r="10" fill="#fde047" opacity="0.85"/>
-    `;
-  } else if (state.theme === "cyber") {
-    bg.innerHTML = `
-      <defs>
-        <linearGradient id="cbBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#060913"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="365" fill="url(#cbBg)"/>
-      <path d="M0 78 H640 M0 156 H640 M0 234 H640" stroke="rgba(56,189,248,0.14)" stroke-width="1"/>
-      <rect x="36" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(244,63,94,0.5)"/>
-      <rect x="468" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.5)"/>
-      <rect x="0" y="290" width="640" height="75" fill="#0b1120"/>
-      <line x1="0" y1="290" x2="640" y2="290" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
-    `;
-  } else {
-    bg.innerHTML = `
-      <defs>
-        <linearGradient id="dtWall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="365" fill="url(#dtWall)"/>
-      <!-- 窗景與城市剪影 -->
-      <rect x="415" y="38" width="188" height="146" rx="12" fill="#090d1a" stroke="#475569" stroke-width="4"/>
-      <rect x="438" y="106" width="24" height="78" fill="#1e293b"/><rect x="470" y="84" width="28" height="100" fill="#334155"/>
-      <rect x="506" y="118" width="26" height="66" fill="#1e293b"/><rect x="540" y="96" width="36" height="88" fill="#0f172a"/>
-      <circle cx="566" cy="66" r="14" fill="#fde68a" opacity="0.75"/>
-      <!-- 線索板 -->
-      <rect x="34" y="68" width="132" height="94" rx="8" fill="#3b2f2f" stroke="#92400e" stroke-width="3"/>
-      <line x1="56" y1="92" x2="144" y2="136" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
-      <!-- 檯燈光暈與地板 -->
-      <ellipse cx="320" cy="306" rx="220" ry="38" fill="${lampColor}"/>
-      <rect x="0" y="294" width="640" height="71" fill="#1e1b4b" opacity="0.78"/>
-      <line x1="0" y1="294" x2="640" y2="294" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-    `;
-  }
-}
+    <div class="grid">
+      <section class="panel">
+        <div class="stage mood-great" id="stage">
+          <svg class="bg-svg" id="bgSvg" viewBox="0 0 640 365" preserveAspectRatio="xMidYMid slice"></svg>
+          <div class="speech" id="speech">偵探報到！完成閱讀案件，賺金幣幫我買糧啦！</div>
+          <div class="sos-badge" id="sosBadge">SOS 急需救援</div>
+          <div class="pet-wrap state-great" id="petWrap">
+            <svg id="petSvg" viewBox="0 0 240 240" width="228" height="228"></svg>
+            <div class="overlay-layer" id="dirtLayer"></div>
+          </div>
+          <div class="overlay-layer" id="fxLayer"></div>
+        </div>
+
+        <div class="meters">
+          <div class="meter"><label><span>飽肚</span><span id="hungerVal">100%</span></label><div class="bar"><i id="hungerBar"></i></div></div>
+          <div class="meter"><label><span>清潔</span><span id="cleanVal">100%</span></label><div class="bar"><i id="cleanBar"></i></div></div>
+          <div class="meter"><label><span>心情</span><span id="moodVal">100%</span></label><div class="bar"><i id="moodBar"></i></div></div>
+        </div>
+
+        <div class="food-dock" id="foodDock"></div>
+        <div class="btns" style="margin-top:10px;">
+          <button id="scrubBtn">🧽 抹泡泡沖涼</button>
+          <button id="patBtn">🖐️ 摸頭互動</button>
+          <button id="knockBtn">🚪 拍門叫喚</button>
+          <button class="gold-btn" id="rescueBtn" style="display:none;">🚑 領取急救糧</button>
+        </div>
+
+        <div class="drawer" id="shopDrawer">
+          <div class="sub-card">
+            <strong>🛒 打工換糧商店 & 偵探裝備</strong>
+            <div class="shop-grid" id="shopGrid"></div>
+          </div>
+        </div>
+
+        <div class="drawer" id="parentDrawer">
+          <div class="sub-card">
+            <strong>🔒 家長後台（狀態預覽、自訂題目與存檔）</strong>
+            <div class="btns" style="margin-top:8px;">
+              <button data-mood="great">精神奕奕</button>
+              <button data-mood="hungry">肚餓拍門</button>
+              <button data-mood="thin">變瘦耷耳</button>
+              <button data-mood="critical">急需救援</button>
+              <button id="grantCoinsBtn">+100 試玩金幣</button>
+              <button id="resetSaveBtn">重設存檔</button>
+            </div>
+            <div class="custom-form">
+              <strong style="font-size:0.88rem;color:var(--accent);">➕ 新增自訂閱讀題（存入本機）</strong>
+              <textarea id="customPassage" rows="2" placeholder="輸入短文內容..."></textarea>
+              <input id="customQ" placeholder="輸入題目..." />
+              <div class="custom-row">
+                <input id="customA" placeholder="選項甲（正確答案）" />
+                <input id="customB" placeholder="選項乙" />
+                <input id="customC" placeholder="選項丙" />
+                <input id="customD" placeholder="選項丁" />
+              </div>
+              <button class="primary" id="addCustomBtn">儲存並跳去自訂題</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="level-bar">
+          <button id="prevLvBtn">◀ 上一關</button>
+          <strong id="lvTitle">第 1 / 200 關</strong>
+          <button id="nextLvBtn">下一關 ▶</button>
+          <label style="margin-left:auto;font-size:0.85rem;color:var(--muted);">跳關：
+            <input type="number" id="jumpInput" min="1" max="200" value="1" />
+          </label>
+          <button id="jumpBtn">前往</button>
+        </div>
+        <div id="caseTag" style="margin-top:8px;color:var(--accent);font-weight:700;font-size:0.9rem;"></div>
+        <div class="passage" id="passage"></div>
+        <div id="questionText" style="font-weight:800;margin-bottom:8px;"></div>
+        <div class="choices" id="choices"></div>
+        <div class="btns" style="margin-top:10px;">
+          <button id="hintBtn">💡 線索提示</button>
+          <button class="primary" id="evidenceBtn" style="display:none;">🔎 鎖定證據句 (+15 🪙)</button>
+        </div>
+        <div id="feedback" style="margin-top:10px;font-weight:700;min-height:24px;"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "pet_reading_detective_v3_full_save";
+    const CORE_CASES = [
+      { tag: "推論推理", passage: "阿明放學回家時，發現書包拉鏈半開，桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。客廳地板還有一滴未乾的水珠。", q: "根據短文，最合理的推論是什麼？", choices: ["弟弟曾經幫阿明整理書包並留字條", "小偷潛入屋內偷走水壺", "阿明忘記帶功課回校", "窗戶漏水弄濕了客廳"], ans: 0, hint: "留意「便條」、「弟弟偷笑」同「水珠」。", evidence: "桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。" },
+      { tag: "科普冷知識", passage: "章魚有三顆心臟和藍色的血液。當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動，因此牠們更喜歡伏在石縫間觀察獵物。", q: "章魚為什麼不喜歡長時間高速游泳？", choices: ["游得太快會令部分心臟暫停跳動", "牠們的藍色血液會凝固", "章魚沒有尾巴推動身體", "海水太冷令牠們疲倦"], ans: 0, hint: "搵返「暫停跳動」嗰句。", evidence: "當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動" },
+      { tag: "語文邏輯", passage: "雖然天氣預報指下午有雷暴，但操場上的足球賽依然如期舉行。原來大會一早借用了室內體育館作為後備場地。", q: "比賽如期舉行的主要原因是什麼？", choices: ["有室內後備場地安排", "天文台取消了雷暴警告", "球員不怕被雨淋濕", "球證決定縮短賽程"], ans: 0, hint: "注意「原來」後面嘅解釋。", evidence: "原來大會一早借用了室內體育館作為後備場地。" },
+      { tag: "校園生活", passage: "圖書館的「靜音角」最近加了軟墊和檯燈，不少同學午飯後都會去閱讀。不過管理員提醒，吃零食會吸引蟲蟻，必須在門外吃完。", q: "在「靜音角」應該遵守哪項規則？", choices: ["不可在內進食零食", "必須大聲討論書本", "只限高年級進入", "借書後不可歸還"], ans: 0, hint: "留意管理員嘅提醒。", evidence: "吃零食會吸引蟲蟻，必須在門外吃完。" },
+      { tag: "成語運用", passage: "小朗面對奧數決賽時毫不慌張，反而逐題拆解條件。評判讚賞他「臨危不亂」，最終奪得亞軍。", q: "「臨危不亂」最適合用來形容哪種表現？", choices: ["遇到突發情況仍保持冷靜", "事前完全沒有做任何練習", "在比賽中途放棄作答", "靠運氣猜中所有答案"], ans: 0, hint: "拆開「危」同「不亂」去理解。", evidence: "面對奧數決賽時毫不慌張，反而逐題拆解條件" },
+      { tag: "修辭辨析", passage: "秋風吹過稻田，金黃色的稻穗像海浪一樣起伏，空氣中散發着淡淡的米香。", q: "這句話主要運用了哪種修辭手法？", choices: ["明喻", "誇張", "反問", "借代"], ans: 0, hint: "留意「像……一樣」呢個比喻詞。", evidence: "金黃色的稻穗像海浪一樣起伏" },
+      { tag: "環保探究", passage: "社區回收站最近推出積分計劃，市民把洗淨的膠樽和紙皮分類投入，便可換取環保袋或乘車優惠。", q: "市民參與計劃前，應先做到哪一步？", choices: ["將膠樽和紙皮洗淨並分類", "把所有垃圾混在一起放入", "先購買指定的環保袋", "向回收站繳交登記費"], ans: 0, hint: "睇清楚「把……分類投入」前嘅動作。", evidence: "把洗淨的膠樽和紙皮分類投入" },
+      { tag: "時間線索", passage: "博物館早上九時開門，導賞團每逢整點出發。子軒八時五十五分到達售票處，排隊買票花了八分鐘。", q: "子軒最快可以參加哪一班導賞團？", choices: ["十時正", "九時正", "九時十五分", "十一時正"], ans: 0, hint: "8:55 + 8 分鐘 = 9:03，趕唔切 9:00。", evidence: "八時五十五分到達售票處，排隊買票花了八分鐘" },
+      { tag: "細節核對", passage: "露營手冊列明：營火必須設在指定石圈內，離開前須用清水澆熄並確認沒有餘燼，切勿用沙土掩蓋了事。", q: "離開營地前處理營火的正確做法是什麼？", choices: ["用清水澆熄並確認無餘燼", "直接用沙土掩蓋", "讓木柴自然燒盡", "只關掉附近電筒"], ans: 0, hint: "留意「切勿用沙土掩蓋」。", evidence: "離開前須用清水澆熄並確認沒有餘燼" },
+      { tag: "段落主旨", passage: "不少城市在天台種植植物，既能減少建築物吸收陽光，又能為雀鳥提供棲息地，還能緩解暴雨時的排水壓力。", q: "這段文字主要說明什麼？", choices: ["天台綠化的多重好處", "如何挑選合適的花盆", "城市高樓的建築成本", "雀鳥遷徙的路線變化"], ans: 0, hint: "綜合「減少吸熱、棲息地、排水」三點。", evidence: "既能減少建築物吸收陽光，又能為雀鳥提供棲息地，還能緩解暴雨時的排水壓力" },
+      { tag: "因果關係", passage: "由於連續數天缺乏雨水，水塘水位下降，政府呼籲市民節約用水，縮短淋浴時間。", q: "政府呼籲節約用水的直接原因是什麼？", choices: ["連續缺雨令水塘水位下降", "自來水廠進行年度維修", "夏季旅遊人數大幅增加", "水費即將大幅下調"], ans: 0, hint: "留意「由於」後面嘅原因。", evidence: "由於連續數天缺乏雨水，水塘水位下降" },
+      { tag: "態度推斷", passage: "小琳收到批改後的作文，雖然紅筆圈出不少錯別字，但她逐一查字典改正，還把佳句抄進筆記簿。", q: "從小琳的行動可見，她對錯誤抱持什麼態度？", choices: ["虛心改正並把握學習機會", "感到委屈並拒看評語", "認為字典沒有參考價值", "只關心分數高低"], ans: 0, hint: "查字典改正＋抄佳句。", evidence: "她逐一查字典改正，還把佳句抄進筆記簿" }
+    ];
+
+    const VARIANTS = [
+      { place: "科學館", clue: "磁浮軌道指示燈閃爍", note: "紀錄員確認數值正常" },
+      { place: "郊野徑", clue: "木牌箭頭指向觀景台", note: "隊伍按路標安全折返" },
+      { place: "天文台", clue: "雲層較厚但風速平穩", note: "改為室內星象講解" },
+      { place: "海事館", clue: "航海日誌字跡清晰", note: "館長核對了航行時間" },
+      { place: "植物園", clue: "標籤牌列明耐旱特性", note: "園丁調整了灌溉頻率" },
+      { place: "舊郵局", clue: "郵戳日期完整可辨", note: "檔案室完成數碼備份" }
+    ];
+
+    function getLevelCase(lv) {
+      if (state.customCases && state.customCases[lv]) return { ...state.customCases[lv], lv };
+      if (lv <= CORE_CASES.length) return { ...CORE_CASES[lv - 1], lv };
+      const base = CORE_CASES[(lv - 1) % CORE_CASES.length];
+      const v = VARIANTS[lv % VARIANTS.length];
+      const chapter = Math.ceil(lv / 25);
+      return {
+        lv,
+        tag: `第 ${chapter} 章・${base.tag}（變奏 #${lv}）`,
+        passage: `【檔案 #${lv}｜${v.place}】偵探調查時發現${v.clue}。${base.passage}核對後，${v.note}。`,
+        q: base.q,
+        choices: [...base.choices],
+        ans: base.ans,
+        hint: base.hint,
+        evidence: base.evidence
+      };
+    }
+
+    const PETS = [
+      { id: "shiba", name: "柴犬偵探", fur: "#f59e0b", shade: "#d97706", belly: "#fef3c7" },
+      { id: "cat", name: "酷貓特工", fur: "#475569", shade: "#334155", belly: "#cbd5e1" },
+      { id: "bunny", name: "探險兔", fur: "#f1f5f9", shade: "#cbd5e1", belly: "#ffe4e6" },
+      { id: "hamster", name: "太空倉鼠", fur: "#fb923c", shade: "#ea580c", belly: "#ffedd5" }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: "pet_shiba", type: "pet", name: "柴犬偵探", cost: 0 },
+      { id: "pet_cat", type: "pet", name: "酷貓特工", cost: 80 },
+      { id: "pet_bunny", type: "pet", name: "探險兔", cost: 120 },
+      { id: "pet_hamster", type: "pet", name: "太空倉鼠", cost: 160 },
+      { id: "theme_detective", type: "theme", name: "偵探指揮室", cost: 0 },
+      { id: "theme_space", type: "theme", name: "太空觀測艙", cost: 90 },
+      { id: "theme_camp", type: "theme", name: "野外營地", cost: 110 },
+      { id: "theme_cyber", type: "theme", name: "特工基地", cost: 150 },
+      { id: "hat_cap", type: "hat", name: "偵探帽", cost: 60 },
+      { id: "hat_visor", type: "hat", name: "全息眼罩", cost: 130 },
+      { id: "hat_badge", type: "hat", name: "金徽章", cost: 180 }
+    ];
+
+    const FOODS = [
+      { id: "kibble", label: "🦴 日常糧 (20🪙)", cost: 20, hunger: 22, exp: 5 },
+      { id: "steak", label: "🥩 肉乾餐 (45🪙)", cost: 45, hunger: 45, exp: 12 },
+      { id: "super", label: "💊 特效營養餐 (90🪙)", cost: 90, hunger: 100, exp: 25 }
+    ];
+
+    const defaultState = () => ({
+      coins: 50, exp: 0, combo: 0, lv: 1, cleared: [],
+      hunger: 85, clean: 80, mood: 85,
+      pet: "shiba", theme: "detective", hat: "none",
+      owned: ["pet_shiba", "theme_detective"],
+      dirty: 2, firstTry: true, evidenceDone: false,
+      rescueReady: false, patCount: 0, customCases: {}, lastTick: Date.now()
+    });
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (!raw) return defaultState();
+        const m = { ...defaultState(), ...raw };
+        const hours = Math.min(72, Math.floor((Date.now() - (m.lastTick || Date.now())) / 3600000));
+        if (hours > 0) {
+          m.hunger = Math.max(5, m.hunger - hours * 4);
+          m.clean = Math.max(10, m.clean - hours * 3);
+          m.mood = Math.max(10, m.mood - hours * 3);
+          m.dirty = Math.min(5, m.dirty + Math.floor(hours / 6));
+          m.lastTick = Date.now();
+        }
+        return m;
+      } catch { return defaultState(); }
+    }
+    function saveState() { state.lastTick = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+
+    let audioCtx = null;
+    function beep(freq = 520, dur = 0.12, type = "sine") {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function getMoodState() {
+      if (state.hunger <= 20) return "critical";
+      if (state.hunger <= 42) return "thin";
+      if (state.hunger <= 68) return "hungry";
+      return "great";
+    }
+
+    function spawnFx(text, color = "#38bdf8") {
+      const el = document.createElement("div");
+      el.className = "fx-float";
+      el.textContent = text;
+      el.style.color = color;
+      el.style.left = (35 + Math.random() * 34) + "%";
+      el.style.top = (36 + Math.random() * 24) + "%";
+      document.getElementById("fxLayer").appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function renderBg() {
+      const bg = document.getElementById("bgSvg");
+      const mood = getMoodState();
+      const lampColor = mood === "critical"
+        ? "rgba(244,63,94,0.28)"
+        : mood === "thin"
+        ? "rgba(148,163,184,0.18)"
+        : "rgba(251,191,36,0.24)";
+
+      if (state.theme === "space") {
+        bg.innerHTML = `
+          <defs>
+            <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#030712"/><stop offset="65%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="365" fill="url(#spSky)"/>
+          <circle cx="150" cy="95" r="72" fill="rgba(168,85,247,0.24)"/>
+          <circle cx="515" cy="80" r="42" fill="rgba(56,189,248,0.18)"/>
+          <circle cx="90" cy="60" r="2.2" fill="#fff"/><circle cx="290" cy="48" r="2" fill="#fde047"/><circle cx="460" cy="130" r="2.5" fill="#bae6fd"/>
+          <path d="M24 365 L96 272 L544 272 L616 365 Z" fill="#1e293b" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+          <rect x="140" y="295" width="360" height="10" rx="5" fill="#38bdf8" opacity="0.35"/>
+        `;
+      } else if (state.theme === "camp") {
+        bg.innerHTML = `
+          <defs>
+            <linearGradient id="cpSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090d16"/><stop offset="60%" stop-color="#134e4a"/><stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="365" fill="url(#cpSky)"/>
+          <polygon points="0,305 130,155 265,305" fill="#0f766e" opacity="0.65"/>
+          <polygon points="370,305 520,135 640,305" fill="#115e59" opacity="0.7"/>
+          <rect x="0" y="292" width="640" height="73" fill="#052e16"/>
+          <ellipse cx="320" cy="316" rx="120" ry="22" fill="${lampColor}"/>
+          <polygon points="304,316 320,278 336,316" fill="#f97316"/><circle cx="320" cy="284" r="10" fill="#fde047" opacity="0.85"/>
+        `;
+      } else if (state.theme === "cyber") {
+        bg.innerHTML = `
+          <defs>
+            <linearGradient id="cbBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#060913"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="365" fill="url(#cbBg)"/>
+          <path d="M0 78 H640 M0 156 H640 M0 234 H640" stroke="rgba(56,189,248,0.14)" stroke-width="1"/>
+          <rect x="36" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(244,63,94,0.5)"/>
+          <rect x="468" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.5)"/>
+          <rect x="0" y="290" width="640" height="75" fill="#0b1120"/>
+          <line x1="0" y1="290" x2="640" y2="290" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
+        `;
+      } else {
+        bg.innerHTML = `
+          <defs>
+            <linearGradient id="dtWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="365" fill="url(#dtWall)"/>
+          <rect x="415" y="38" width="188" height="146" rx="12" fill="#090d1a" stroke="#475569" stroke-width="4"/>
+          <rect x="438" y="106" width="24" height="78" fill="#1e293b"/><rect x="470" y="84" width="28" height="100" fill="#334155"/>
+          <rect x="506" y="118" width="26" height="66" fill="#1e293b"/><rect x="540" y="96" width="36" height="88" fill="#0f172a"/>
+          <circle cx="566" cy="66" r="14" fill="#fde68a" opacity="0.75"/>
+          <rect x="34" y="68" width="132" height="94" rx="8" fill="#3b2f2f" stroke="#92400e" stroke-width="3"/>
+          <line x1="56" y1="92" x2="144" y2="136" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+          <ellipse cx="320" cy="306" rx="220" ry="38" fill="${lampColor}"/>
+          <rect x="0" y="294" width="640" height="71" fill="#1e1b4b" opacity="0.78"/>
+          <line x1="0" y1="294" x2="640" y2="294" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+        `;
+      }
+    }
+
+    function renderPet(moodKey) {
+      const pet = PETS.find(p => p.id === state.pet) || PETS[0];
+      const sad = moodKey === "thin" || moodKey === "critical";
+      const earSvg = pet.id === "bunny"
+        ? `<ellipse cx="82" cy="${sad ? 64 : 38}" rx="15" ry="42" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}"/>
+           <ellipse cx="158" cy="${sad ? 64 : 38}" rx="15" ry="42" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}"/>`
+        : pet.id === "hamster"
+        ? `<circle cx="72" cy="70" r="16" fill="${pet.shade}"/><circle cx="168" cy="70" r="16" fill="${pet.shade}"/>`
+        : `<path d="M64 78 L48 ${sad ? 74 : 36} L94 66 Z" fill="${pet.shade}"/><path d="M176 78 L192 ${sad ? 74 : 36} L146 66 Z" fill="${pet.shade}"/>`;
+      const tailSvg = pet.id === "shiba"
+        ? `<path d="M168 158 Q208 126 186 106 Q168 122 162 146 Z" fill="${pet.shade}"/>`
+        : pet.id === "cat"
+        ? `<path d="M170 176 Q216 154 202 114" stroke="${pet.shade}" stroke-width="10" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="174" cy="172" r="13" fill="${pet.belly}"/>`;
+      const eyes = moodKey === "critical"
+        ? `<path d="M80 104 L106 116 M106 104 L80 116" stroke="#0f172a" stroke-width="4.5"/>
+           <path d="M134 104 L160 116 M160 104 L134 116" stroke="#0f172a" stroke-width="4.5"/>`
+        : `<circle cx="93" cy="110" r="11" fill="#0f172a"/><circle cx="97" cy="105" r="4" fill="#fff"/>
+           <circle cx="147" cy="110" r="11" fill="#0f172a"/><circle cx="151" cy="105" r="4" fill="#fff"/>`;
+      const darkCircles = sad
+        ? `<ellipse cx="93" cy="122" rx="13" ry="5" fill="rgba(30,41,59,0.45)"/><ellipse cx="147" cy="122" rx="13" ry="5" fill="rgba(30,41,59,0.45)"/>` : "";
+      const hatSvg = state.hat === "hat_cap"
+        ? `<path d="M62 72 Q120 26 178 72 Z" fill="#0284c7"/><rect x="52" y="69" width="136" height="11" rx="5" fill="#38bdf8"/>`
+        : state.hat === "hat_visor"
+        ? `<rect x="66" y="92" width="108" height="26" rx="9" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="3"/>`
+        : state.hat === "hat_badge"
+        ? `<circle cx="154" cy="158" r="12" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>` : "";
+
+      document.getElementById("petSvg").innerHTML = `
+        <ellipse cx="120" cy="212" rx="64" ry="13" fill="rgba(0,0,0,0.38)"/>
+        ${tailSvg}${earSvg}
+        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="46" fill="${pet.fur}"/>
+        <ellipse cx="120" cy="168" rx="${sad ? 24 : 33}" ry="28" fill="${pet.belly}"/>
+        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 56 : 51}" fill="${pet.fur}"/>
+        <ellipse cx="120" cy="133" rx="25" ry="16" fill="${pet.belly}"/>
+        ${darkCircles}${eyes}
+        <circle cx="120" cy="126" r="6.5" fill="#1e293b"/>
+        <path d="M106 141 Q120 ${sad ? 133 : 152} 134 141" stroke="#1e293b" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        ${hatSvg}
+      `;
+      const wrap = document.getElementById("petWrap");
+      wrap.className = `pet-wrap state-${moodKey}`;
+
+      const dirt = document.getElementById("dirtLayer");
+      dirt.innerHTML = "";
+      for (let i = 0; i < state.dirty; i++) {
+        const s = document.createElement("div");
+        s.className = "smudge";
+        s.style.left = (28 + (i * 41) % 140) + "px";
+        s.style.top = (45 + (i * 57) % 120) + "px";
+        dirt.appendChild(s);
+      }
+      if (moodKey === "critical" || state.dirty >= 4) {
+        const fly = document.createElement("div");
+        fly.className = "fly";
+        fly.textContent = "🪰";
+        fly.style.left = "175px";
+        fly.style.top = "36px";
+        dirt.appendChild(fly);
+      }
+    }
+
+    function renderAll() {
+      const moodKey = getMoodState();
+      const lv = Math.floor(state.exp / 100) + 1;
+      document.getElementById("coinsPill").textContent = `🪙 ${state.coins}`;
+      document.getElementById("expPill").textContent = `⚡ EXP ${state.exp} (Lv.${lv})`;
+      document.getElementById("comboPill").textContent = `🔥 連擊 ${state.combo}`;
+      document.getElementById("clearedPill").textContent = `✅ 已破 ${(state.cleared || []).length}/200`;
+      const labelMap = { great: "精神奕奕", hungry: "肚餓拍門", thin: "變瘦耷耳", critical: "急需救援" };
+      const pill = document.getElementById("statePill");
+      pill.textContent = `狀態：${labelMap[moodKey]}`;
+      pill.className = "pill " + (moodKey === "great" ? "ok" : "warn");
+      document.getElementById("sosBadge").style.display = moodKey === "critical" ? "block" : "none";
+      document.getElementById("rescueBtn").style.display = (state.rescueReady || (state.coins < 20 && moodKey === "critical")) ? "inline-block" : "none";
+
+      document.getElementById("stage").className = `stage mood-${moodKey}`;
+      document.getElementById("hungerVal").textContent = state.hunger + "%";
+      document.getElementById("cleanVal").textContent = state.clean + "%";
+      document.getElementById("moodVal").textContent = state.mood + "%";
+      document.getElementById("hungerBar").style.width = state.hunger + "%";
+      document.getElementById("cleanBar").style.width = state.clean + "%";
+      document.getElementById("moodBar").style.width = state.mood + "%";
+
+      const speechMap = {
+        great: "線索在手！快啲破案賺糧啦！",
+        hungry: "叩叩！我個肚開始叫喇……",
+        thin: "好耐冇做任務，我都瘦咗一圈。",
+        critical: "SOS！快啲破一關領急救糧救我！"
+      };
+      document.getElementById("speech").textContent = speechMap[moodKey];
+      renderBg();
+      renderPet(moodKey);
+      renderFoods();
+      renderShop();
+      renderCase();
+      saveState();
+    }
+
+    function renderFoods() {
+      const dock = document.getElementById("foodDock");
+      dock.innerHTML = "";
+      FOODS.forEach(f => {
+        const el = document.createElement("div");
+        el.className = "food-item";
+        el.textContent = f.label;
+        el.addEventListener("pointerdown", e => startDragFood(e, f));
+        dock.appendChild(el);
+      });
+    }
+
+    let draggingFood = null;
+    const ghost = document.getElementById("dragGhost");
+    function startDragFood(e, food) {
+      if (state.coins < food.cost) { beep(220, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#fb7185"); return; }
+      draggingFood = food;
+      ghost.textContent = food.label.split(" ")[0];
+      ghost.style.display = "block";
+      ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+      window.addEventListener("pointermove", moveDragFood);
+      window.addEventListener("pointerup", endDragFood, { once: true });
+    }
+    function moveDragFood(e) { ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; }
+    function endDragFood(e) {
+      window.removeEventListener("pointermove", moveDragFood);
+      ghost.style.display = "none";
+      if (!draggingFood) return;
+      const rect = document.getElementById("petWrap").getBoundingClientRect();
+      if (e.clientX >= rect.left - 36 && e.clientX <= rect.right + 36 && e.clientY >= rect.top - 36 && e.clientY <= rect.bottom + 36) {
+        state.coins -= draggingFood.cost;
+        state.hunger = Math.min(100, state.hunger + draggingFood.hunger);
+        state.mood = Math.min(100, state.mood + 12);
+        state.exp += draggingFood.exp;
+        beep(660, 0.14, "triangle");
+        spawnFx(`+${draggingFood.hunger} 飽肚`, "#34d399");
+        document.getElementById("petWrap").classList.add("bounce");
+        setTimeout(() => document.getElementById("petWrap").classList.remove("bounce"), 450);
+        renderAll();
+      }
+      draggingFood = null;
+    }
+
+    function renderShop() {
+      const grid = document.getElementById("shopGrid");
+      grid.innerHTML = "";
+      SHOP_ITEMS.forEach(item => {
+        const owned = state.owned.includes(item.id);
+        const equipped = (item.type === "pet" && state.pet === item.id.replace("pet_", "")) ||
+          (item.type === "theme" && state.theme === item.id.replace("theme_", "")) ||
+          (item.type === "hat" && state.hat === item.id.replace("hat_", ""));
+        const btn = document.createElement("button");
+        btn.textContent = equipped ? `✅ ${item.name}` : owned ? `著用 ${item.name}` : `${item.name} (${item.cost}🪙)`;
+        btn.onclick = () => {
+          if (owned) {
+            if (item.type === "pet") state.pet = item.id.replace("pet_", "");
+            if (item.type === "theme") state.theme = item.id.replace("theme_", "");
+            if (item.type === "hat") state.hat = item.id.replace("hat_", "");
+            beep(580, 0.1);
+          } else if (state.coins >= item.cost) {
+            state.coins -= item.cost; state.owned.push(item.id);
+            if (item.type === "pet") state.pet = item.id.replace("pet_", "");
+            if (item.type === "theme") state.theme = item.id.replace("theme_", "");
+            if (item.type === "hat") state.hat = item.id.replace("hat_", "");
+            beep(780, 0.16, "triangle");
+          } else { beep(210, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#fb7185"); }
+          renderAll();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCase() {
+      const c = getLevelCase(state.lv);
+      const doneMark = (state.cleared || []).includes(c.lv) ? " ✅" : "";
+      document.getElementById("lvTitle").textContent = `第 ${c.lv} / 200 關${doneMark}`;
+      document.getElementById("jumpInput").value = c.lv;
+      document.getElementById("caseTag").textContent = c.tag;
+      document.getElementById("passage").textContent = c.passage;
+      document.getElementById("questionText").textContent = c.q;
+      const choicesEl = document.getElementById("choices");
+      choicesEl.innerHTML = "";
+      c.choices.forEach((txt, idx) => {
+        const b = document.createElement("button");
+        b.className = "choice";
+        b.textContent = `${["甲", "乙", "丙", "丁"][idx]}. ${txt}`;
+        b.onclick = () => {
+          if (idx === c.ans) {
+            b.classList.add("correct");
+            state.combo += 1;
+            if (!state.cleared.includes(c.lv)) state.cleared.push(c.lv);
+            const reward = 25 + (state.firstTry ? 15 : 0) + Math.min(25, state.combo * 5);
+            state.coins += reward;
+            state.exp += 20 + state.combo * 3;
+            state.mood = Math.min(100, state.mood + 10);
+            if (getMoodState() === "critical") state.rescueReady = true;
+            beep(740, 0.14, "triangle");
+            spawnFx(`+${reward} 🪙`, "#fbbf24");
+            document.getElementById("feedback").textContent = `破案成功！獲得 ${reward} 金幣（連擊 ${state.combo}）。`;
+            if (!state.evidenceDone && c.evidence) document.getElementById("evidenceBtn").style.display = "inline-block";
+            saveState();
+            renderAll();
+          } else {
+            b.classList.add("wrong");
+            state.combo = 0; state.firstTry = false;
+            beep(220, 0.16, "sawtooth");
+            document.getElementById("feedback").textContent = "未中線索，試下撳「線索提示」再睇一次！";
+            saveState();
+          }
+        };
+        choicesEl.appendChild(b);
+      });
+    }
+
+    let scrubMode = false;
+    document.getElementById("scrubBtn").onclick = () => {
+      scrubMode = !scrubMode;
+      spawnFx(scrubMode ? "喺公仔身上抹幾下！" : "結束沖涼", "#38bdf8");
+    };
+    document.getElementById("petWrap").addEventListener("pointermove", e => {
+      if (!scrubMode) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const bubble = document.createElement("div");
+      bubble.className = "soap";
+      bubble.style.left = (e.clientX - rect.left - 12) + "px";
+      bubble.style.top = (e.clientY - rect.top - 12) + "px";
+      document.getElementById("dirtLayer").appendChild(bubble);
+      setTimeout(() => bubble.remove(), 650);
+      if (state.dirty > 0) {
+        state.dirty = Math.max(0, state.dirty - 1);
+        state.clean = Math.min(100, state.clean + 20);
+        state.exp += 4;
+        beep(620, 0.08, "sine");
+        renderAll();
+      }
+    });
+    document.getElementById("patBtn").onclick = () => {
+      state.patCount += 1;
+      const moodKey = getMoodState();
+      if ((moodKey === "thin" || moodKey === "critical") && state.patCount < 3) {
+        beep(280, 0.12, "sawtooth");
+        document.getElementById("speech").textContent = `哼！先摸多 ${3 - state.patCount} 下先肯理你……`;
+        return;
+      }
+      state.patCount = 0;
+      state.mood = Math.min(100, state.mood + 8);
+      beep(690, 0.1, "sine");
+      spawnFx("❤️ 摸頭", "#fb7185");
+      renderAll();
+    };
+    document.getElementById("knockBtn").onclick = () => {
+      beep(320, 0.12, "square");
+      document.getElementById("speech").textContent = getMoodState() === "great" ? "有人拍門？我準備好接新案！" : "好肚餓呀……快啲做一關賺糧！";
+    };
+    document.getElementById("rescueBtn").onclick = () => {
+      state.hunger = Math.max(state.hunger, 65);
+      state.mood = Math.max(state.mood, 65);
+      state.rescueReady = false;
+      beep(820, 0.2, "triangle");
+      spawnFx("🚑 急救成功！", "#34d399");
+      renderAll();
+    };
+    document.getElementById("evidenceBtn").onclick = () => {
+      if (state.evidenceDone) return;
+      const c = getLevelCase(state.lv);
+      state.evidenceDone = true; state.coins += 15; state.exp += 10;
+      document.getElementById("feedback").textContent = `證據句：「${c.evidence}」（+15 🪙）`;
+      document.getElementById("evidenceBtn").style.display = "none";
+      renderAll();
+    };
+    document.getElementById("hintBtn").onclick = () => {
+      document.getElementById("feedback").textContent = "提示：" + getLevelCase(state.lv).hint;
+    };
+    function goLevel(n) {
+      state.lv = Math.min(200, Math.max(1, n));
+      state.firstTry = true; state.evidenceDone = false;
+      document.getElementById("evidenceBtn").style.display = "none";
+      document.getElementById("feedback").textContent = "";
+      renderAll();
+    }
+    document.getElementById("prevLvBtn").onclick = () => goLevel(state.lv - 1);
+    document.getElementById("nextLvBtn").onclick = () => goLevel(state.lv + 1);
+    document.getElementById("jumpBtn").onclick = () => goLevel(parseInt(document.getElementById("jumpInput").value || "1", 10));
+    document.getElementById("toggleShopBtn").onclick = () => document.getElementById("shopDrawer").classList.toggle("open");
+    document.getElementById("toggleParentBtn").onclick = () => document.getElementById("parentDrawer").classList.toggle("open");
+    document.getElementById("fontBtn").onclick = () => document.getElementById("passage").classList.toggle("large");
+    document.querySelectorAll("#parentDrawer [data-mood]").forEach(b => {
+      b.onclick = () => {
+        const m = b.dataset.mood;
+        if (m === "great") { state.hunger = 95; state.clean = 95; state.dirty = 0; }
+        if (m === "hungry") { state.hunger = 55; state.dirty = 1; }
+        if (m === "thin") { state.hunger = 32; state.dirty = 3; }
+        if (m === "critical") { state.hunger = 12; state.dirty = 5; }
+        renderAll();
+      };
+    });
+    document.getElementById("grantCoinsBtn").onclick = () => { state.coins += 100; renderAll(); };
+    document.getElementById("resetSaveBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); state = defaultState(); renderAll(); };
+    document.getElementById("addCustomBtn").onclick = () => {
+      const passage = document.getElementById("customPassage").value.trim();
+      const q = document.getElementById("customQ").value.trim();
+      const a = document.getElementById("customA").value.trim();
+      const b = document.getElementById("customB").value.trim();
+      const c = document.getElementById("customC").value.trim();
+      const d = document.getElementById("customD").value.trim();
+      if (!passage || !q || !a || !b) { spawnFx("請填寫短文、題目及選項", "#fb7185"); return; }
+      const targetLv = state.lv;
+      state.customCases[targetLv] = {
+        tag: "家長自訂案件", passage, q,
+        choices: [a, b, c || "以上皆非", d || "未能確定"], ans: 0,
+        hint: "仔細對照家長新增嘅短文。", evidence: ""
+      };
+      goLevel(targetLv);
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
