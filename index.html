@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探 V3.2｜手繪溫馨版</title>
+  <title>寵物閱讀小偵探 V3.3｜手繪溫馨版</title>
   <style>
     :root {
       --paper: #f4efe6;
@@ -200,7 +200,7 @@
   <div class="drag-ghost" id="dragGhost">🍖</div>
   <div class="app">
     <header class="hud">
-      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">手繪溫馨 V3.2</span></div>
+      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">手繪溫馨 V3.3</span></div>
       <div class="btns" id="slotBtns">
         <button data-slot="son" class="active-slot">👦 阿仔</button>
         <button data-slot="mom">👩 媽媽</button>
@@ -615,13 +615,15 @@
         `;
       } else {
         art = `
-          <path d="M68 198 Q42 184 52 162" stroke="#8b9299" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M72 196 Q48 184 56 164" stroke="#8b9299" stroke-width="10" stroke-linecap="round" fill="none"/>
           <path d="M76 196 Q130 226 198 202 Q204 176 176 164 L94 162 Z" fill="#9ba2a9" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
           <path d="M162 204 L208 214 Q216 216 214 223 Q204 226 160 218 Z" fill="#ebd6be" stroke="${stroke}" stroke-width="2.8"/>
           <path d="M84 206 L64 222 Q60 227 68 228 L98 216 Z" fill="#ebd6be" stroke="${stroke}" stroke-width="2.8"/>
-          <path d="M82 114 Q62 156 88 164 Q102 140 100 114" fill="#828990" stroke="${stroke}" stroke-width="3"/>
-          <path d="M178 114 Q198 156 172 164 Q158 140 160 114" fill="#828990" stroke="${stroke}" stroke-width="3"/>
-          <ellipse cx="130" cy="128" rx="53" ry="43" fill="#9ba2a9" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="128" rx="52" ry="43" fill="#9ba2a9" stroke="${stroke}" stroke-width="3"/>
+          <path d="M86 96 C64 102, 58 136, 68 164 C73 176, 88 176, 94 162 C100 144, 98 118, 94 102 Z" fill="#7d848b" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M77 112 C70 128, 72 148, 79 160" fill="none" stroke="#666d74" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+          <path d="M174 96 C196 102, 202 136, 192 164 C187 176, 172 176, 166 162 C160 144, 162 118, 166 102 Z" fill="#7d848b" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M183 112 C190 128, 188 148, 181 160" fill="none" stroke="#666d74" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
           <path d="M104 146 Q130 130 156 146 Q160 172 130 174 Q100 172 104 146 Z" fill="#f0dec8" stroke="${stroke}" stroke-width="2.6"/>
           ${faceBase(120)}
           <ellipse cx="130" cy="138" rx="9.5" ry="6.8" fill="${stroke}"/>
