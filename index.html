@@ -3,151 +3,152 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探 V3.0｜P4–P5 中文微閱讀電子寵物</title>
+  <title>寵物閱讀小偵探 V3.0｜暖系繪本版</title>
   <style>
     :root {
-      --bg-0: #070d19;
-      --card: rgba(15, 23, 42, 0.9);
-      --border: rgba(148, 163, 184, 0.24);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-      --emerald: #34d399;
-      --rose: #fb7185;
+      --paper: #f3eee4;
+      --paper-2: #fbf9f5;
+      --ink: #2b2623;
+      --muted: #6e655f;
+      --line: rgba(43, 38, 35, 0.14);
+      --accent: #3f6c7c;
+      --gold: #c4841d;
+      --ok: #2f7d5b;
+      --warn: #c85a53;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: "Noto Sans TC", "PingFang HK", system-ui, -apple-system, sans-serif;
-      background: var(--bg-0);
-      color: var(--text);
+      font-family: "Noto Serif TC", "Noto Sans TC", "PingFang HK", Georgia, serif;
+      background: radial-gradient(circle at 20% 10%, #faf6ee 0%, var(--paper) 65%, #e8e0d2 100%);
+      color: var(--ink);
       min-height: 100vh;
       overflow-x: hidden;
     }
     .app { max-width: 1220px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
     .hud {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px;
-      backdrop-filter: blur(12px);
+      background: rgba(251, 249, 245, 0.92); border: 1px solid var(--line);
+      border-radius: 20px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(43, 38, 35, 0.06);
     }
-    .brand { font-weight: 900; font-size: 1.15rem; letter-spacing: 0.03em; }
+    .brand { font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .brand-tag {
+      font-family: "Noto Sans TC", sans-serif; font-size: 0.78rem; font-weight: 700;
+      background: #efe6d6; color: var(--muted); padding: 3px 9px; border-radius: 999px;
+    }
     .stats { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      background: rgba(30, 41, 59, 0.92); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
+      font-family: "Noto Sans TC", sans-serif;
+      background: #f6f1e7; border: 1px solid var(--line);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
     }
     .pill.gold { color: var(--gold); }
     .pill.exp { color: var(--accent); }
-    .pill.ok { color: var(--emerald); }
-    .pill.warn { color: var(--rose); }
+    .pill.ok { color: var(--ok); }
+    .pill.warn { color: var(--warn); }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; }
     button {
-      cursor: pointer; border: 1px solid var(--border); background: #1e293b; color: var(--text);
-      padding: 8px 13px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      font-family: "Noto Sans TC", sans-serif;
+      cursor: pointer; border: 1px solid var(--line); background: #fffdf9; color: var(--ink);
+      padding: 8px 13px; border-radius: 13px; font-weight: 700; font-size: 0.86rem;
+      box-shadow: 0 3px 0 rgba(43, 38, 35, 0.08);
       transition: transform 0.12s ease, background 0.15s ease;
     }
-    button:hover { background: #334155; }
+    button:hover { background: #f3ece0; }
     button:active { transform: translateY(2px); }
-    button.primary { background: #0284c7; border-color: #38bdf8; }
-    button.gold-btn { background: #b45309; border-color: #fbbf24; }
+    button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    button.gold-btn { background: #e8b95b; color: #2b2623; border-color: #c4841d; }
     .grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 14px; }
     @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; position: relative; overflow: hidden;
+      background: rgba(251, 249, 245, 0.94); border: 1px solid var(--line);
+      border-radius: 24px; padding: 16px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(43, 38, 35, 0.06);
     }
     .stage {
-      position: relative; height: 365px; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border); user-select: none; touch-action: none;
+      position: relative; height: 365px; border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--line); user-select: none; touch-action: none;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6);
     }
     .bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter 0.35s ease; }
-    .stage.mood-hungry .bg-svg { filter: saturate(0.8) brightness(0.88); }
-    .stage.mood-thin .bg-svg { filter: saturate(0.58) brightness(0.76) contrast(1.06); }
-    .stage.mood-critical .bg-svg { filter: saturate(0.38) brightness(0.64) hue-rotate(-14deg); }
+    .stage.mood-hungry .bg-svg { filter: saturate(0.84) brightness(0.95); }
+    .stage.mood-thin .bg-svg { filter: saturate(0.62) brightness(0.88); }
+    .stage.mood-critical .bg-svg { filter: saturate(0.45) brightness(0.82) sepia(0.18); }
     .speech {
       position: absolute; top: 14px; left: 14px; max-width: 72%;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.55);
-      padding: 8px 13px; border-radius: 14px; font-size: 0.9rem; z-index: 6;
+      font-family: "Noto Sans TC", sans-serif;
+      background: rgba(255, 253, 249, 0.95); border: 1px solid var(--line);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
+      box-shadow: 0 6px 16px rgba(43,38,35,0.08); z-index: 6;
     }
     .sos-badge {
-      position: absolute; top: 14px; right: 14px; background: #e11d48; color: #fff;
-      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; display: none; z-index: 7;
-      animation: pulse 1.2s infinite;
+      position: absolute; top: 14px; right: 14px; background: var(--warn); color: #fff;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: none; z-index: 7;
     }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
     .pet-wrap {
       position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.28s ease; z-index: 4; margin-top: 26px;
+      transition: transform 0.28s ease; z-index: 4; margin-top: 30px;
+      filter: drop-shadow(0 10px 12px rgba(43,38,35,0.16));
     }
-    .pet-wrap.state-great { animation: idleFloat 2.4s ease-in-out infinite; }
-    .pet-wrap.state-hungry { animation: knockShake 1.8s ease-in-out infinite; }
-    .pet-wrap.state-thin { transform: scale(0.83) translateY(14px); }
-    .pet-wrap.state-critical { transform: scale(0.75) translateY(24px) rotate(-7deg); }
+    .pet-wrap.state-great { animation: idleFloat 2.6s ease-in-out infinite; }
+    .pet-wrap.state-hungry { animation: knockShake 1.9s ease-in-out infinite; }
+    .pet-wrap.state-thin { transform: scale(0.85) translateY(14px); }
+    .pet-wrap.state-critical { transform: scale(0.78) translateY(22px) rotate(-6deg); }
     .pet-wrap.bounce { animation: bounce 0.45s ease; }
     @keyframes idleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     @keyframes knockShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-    @keyframes bounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-20px) scale(1.06); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-18px) scale(1.05); } }
     .overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
     .smudge {
-      position: absolute; width: 46px; height: 34px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(113, 63, 18, 0.82), rgba(113, 63, 18, 0));
+      position: absolute; width: 44px; height: 32px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 92, 62, 0.55), rgba(124, 92, 62, 0));
     }
     .soap {
       position: absolute; width: 24px; height: 24px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(186, 230, 253, 0.72));
-      border: 1px solid rgba(255,255,255,0.85);
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(214, 236, 245, 0.85));
+      border: 1px solid rgba(255,255,255,0.95);
       animation: popFade 0.65s ease forwards;
     }
     @keyframes popFade { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.45); opacity: 0; } }
-    .fly {
-      position: absolute; font-size: 0.9rem;
-      animation: flyOrbit 2.2s linear infinite;
-    }
-    @keyframes flyOrbit {
-      0% { transform: translate(0,0); }
-      50% { transform: translate(16px,-10px); }
-      100% { transform: translate(0,0); }
-    }
+    .fly { position: absolute; font-size: 0.9rem; animation: flyOrbit 2.2s linear infinite; }
+    @keyframes flyOrbit { 0% { transform: translate(0,0); } 50% { transform: translate(16px,-10px); } 100% { transform: translate(0,0); } }
     .fx-float {
-      position: absolute; pointer-events: none; font-weight: 900; font-size: 1rem;
+      position: absolute; pointer-events: none; font-weight: 800; font-size: 1rem;
+      font-family: "Noto Sans TC", sans-serif;
       animation: floatUp 0.95s ease forwards; z-index: 12;
     }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.95); }
-      100% { opacity: 0; transform: translateY(-52px) scale(1.18); }
-    }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-48px); } }
     .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .meter { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
-    .meter label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); width: 100%; }
+    .meter { background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+    .meter label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-family: "Noto Sans TC", sans-serif; }
+    .bar { height: 8px; background: #e6dfd3; border-radius: 999px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5c8d9c, #4c9a79); width: 100%; }
     .food-dock { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .food-item {
-      background: #1e293b; border: 1px dashed #38bdf8; border-radius: 12px;
+      font-family: "Noto Sans TC", sans-serif;
+      background: #fffdf9; border: 1.5px dashed #b39268; border-radius: 14px;
       padding: 8px 12px; font-size: 0.86rem; font-weight: 700; cursor: grab; user-select: none; touch-action: none;
     }
-    .drag-ghost {
-      position: fixed; pointer-events: none; z-index: 999; font-size: 2.2rem; transform: translate(-50%, -50%); display: none;
-    }
+    .drag-ghost { position: fixed; pointer-events: none; z-index: 999; font-size: 2.2rem; transform: translate(-50%, -50%); display: none; }
     .passage {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; line-height: 1.9; font-size: 1rem; margin: 10px 0;
+      background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; line-height: 1.95; font-size: 1.02rem; margin: 10px 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
     }
-    .passage.large { font-size: 1.18rem; }
+    .passage.large { font-size: 1.2rem; }
     .choices { display: grid; gap: 8px; }
-    .choice { text-align: left; padding: 11px 14px; border-radius: 12px; background: #1e293b; border: 1px solid var(--border); }
-    .choice.correct { background: rgba(16, 185, 129, 0.25); border-color: #34d399; }
-    .choice.wrong { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; }
-    .sub-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .choice { text-align: left; padding: 12px 14px; border-radius: 14px; background: #fffdf9; border: 1px solid var(--line); }
+    .choice.correct { background: #dff1e7; border-color: var(--ok); color: #1b4d38; }
+    .choice.wrong { background: #f8e3e1; border-color: var(--warn); color: #7a2924; }
+    .sub-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 12px; }
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 8px; }
     .drawer { display: none; margin-top: 12px; }
     .drawer.open { display: block; }
     .level-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     input, textarea {
-      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-family: inherit;
+      padding: 7px 10px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fffdf9; color: var(--ink); font-family: "Noto Sans TC", sans-serif;
     }
     input[type="number"] { width: 84px; font-weight: 700; }
     .custom-form { display: grid; gap: 8px; margin-top: 10px; }
@@ -159,7 +160,7 @@
   <div class="drag-ghost" id="dragGhost">🍖</div>
   <div class="app">
     <header class="hud">
-      <div class="brand">🕵️ 寵物閱讀小偵探 V3.0</div>
+      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">暖系繪本 V3.0</span></div>
       <div class="stats">
         <span class="pill gold" id="coinsPill">🪙 0</span>
         <span class="pill exp" id="expPill">⚡ EXP 0 (Lv.1)</span>
@@ -259,7 +260,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = "pet_reading_detective_v3_full_save";
+    const SAVE_KEY = "pet_reading_detective_v3_editorial_save";
     const CORE_CASES = [
       { tag: "推論推理", passage: "阿明放學回家時，發現書包拉鏈半開，桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。客廳地板還有一滴未乾的水珠。", q: "根據短文，最合理的推論是什麼？", choices: ["弟弟曾經幫阿明整理書包並留字條", "小偷潛入屋內偷走水壺", "阿明忘記帶功課回校", "窗戶漏水弄濕了客廳"], ans: 0, hint: "留意「便條」、「弟弟偷笑」同「水珠」。", evidence: "桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。" },
       { tag: "科普冷知識", passage: "章魚有三顆心臟和藍色的血液。當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動，因此牠們更喜歡伏在石縫間觀察獵物。", q: "章魚為什麼不喜歡長時間高速游泳？", choices: ["游得太快會令部分心臟暫停跳動", "牠們的藍色血液會凝固", "章魚沒有尾巴推動身體", "海水太冷令牠們疲倦"], ans: 0, hint: "搵返「暫停跳動」嗰句。", evidence: "當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動" },
@@ -303,10 +304,10 @@
     }
 
     const PETS = [
-      { id: "shiba", name: "柴犬偵探", fur: "#f59e0b", shade: "#d97706", belly: "#fef3c7" },
-      { id: "cat", name: "酷貓特工", fur: "#475569", shade: "#334155", belly: "#cbd5e1" },
-      { id: "bunny", name: "探險兔", fur: "#f1f5f9", shade: "#cbd5e1", belly: "#ffe4e6" },
-      { id: "hamster", name: "太空倉鼠", fur: "#fb923c", shade: "#ea580c", belly: "#ffedd5" }
+      { id: "shiba", name: "柴犬偵探", fur: "#c68b59", shade: "#9c663b", belly: "#f5e6d3" },
+      { id: "cat", name: "酷貓特工", fur: "#6b7280", shade: "#4b5563", belly: "#e5e7eb" },
+      { id: "bunny", name: "探險兔", fur: "#b08968", shade: "#8c6548", belly: "#f7ede2" },
+      { id: "hamster", name: "太空倉鼠", fur: "#d99b66", shade: "#b07340", belly: "#fff3e6" }
     ];
 
     const SHOP_ITEMS = [
@@ -314,12 +315,12 @@
       { id: "pet_cat", type: "pet", name: "酷貓特工", cost: 80 },
       { id: "pet_bunny", type: "pet", name: "探險兔", cost: 120 },
       { id: "pet_hamster", type: "pet", name: "太空倉鼠", cost: 160 },
-      { id: "theme_detective", type: "theme", name: "偵探指揮室", cost: 0 },
-      { id: "theme_space", type: "theme", name: "太空觀測艙", cost: 90 },
-      { id: "theme_camp", type: "theme", name: "野外營地", cost: 110 },
-      { id: "theme_cyber", type: "theme", name: "特工基地", cost: 150 },
+      { id: "theme_detective", type: "theme", name: "暖系偵探室", cost: 0 },
+      { id: "theme_space", type: "theme", name: "繪本星夜", cost: 90 },
+      { id: "theme_camp", type: "theme", name: "郊野草地", cost: 110 },
+      { id: "theme_cyber", type: "theme", name: "文青特工室", cost: 150 },
       { id: "hat_cap", type: "hat", name: "偵探帽", cost: 60 },
-      { id: "hat_visor", type: "hat", name: "全息眼罩", cost: 130 },
+      { id: "hat_visor", type: "hat", name: "圓框眼鏡", cost: 130 },
       { id: "hat_badge", type: "hat", name: "金徽章", cost: 180 }
     ];
 
@@ -364,7 +365,7 @@
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.07, audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         o.connect(g); g.connect(audioCtx.destination);
         o.start(); o.stop(audioCtx.currentTime + dur);
@@ -378,7 +379,7 @@
       return "great";
     }
 
-    function spawnFx(text, color = "#38bdf8") {
+    function spawnFx(text, color = "#3f6c7c") {
       const el = document.createElement("div");
       el.className = "fx-float";
       el.textContent = text;
@@ -392,71 +393,42 @@
     function renderBg() {
       const bg = document.getElementById("bgSvg");
       const mood = getMoodState();
-      const lampColor = mood === "critical"
-        ? "rgba(244,63,94,0.28)"
-        : mood === "thin"
-        ? "rgba(148,163,184,0.18)"
-        : "rgba(251,191,36,0.24)";
+      const glow = mood === "critical" ? "rgba(200,90,83,0.22)" : mood === "thin" ? "rgba(140,125,112,0.16)" : "rgba(232,185,91,0.26)";
 
       if (state.theme === "space") {
         bg.innerHTML = `
-          <defs>
-            <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#030712"/><stop offset="65%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="365" fill="url(#spSky)"/>
-          <circle cx="150" cy="95" r="72" fill="rgba(168,85,247,0.24)"/>
-          <circle cx="515" cy="80" r="42" fill="rgba(56,189,248,0.18)"/>
-          <circle cx="90" cy="60" r="2.2" fill="#fff"/><circle cx="290" cy="48" r="2" fill="#fde047"/><circle cx="460" cy="130" r="2.5" fill="#bae6fd"/>
-          <path d="M24 365 L96 272 L544 272 L616 365 Z" fill="#1e293b" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-          <rect x="140" y="295" width="360" height="10" rx="5" fill="#38bdf8" opacity="0.35"/>
+          <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3e55"/><stop offset="100%" stop-color="#efe8dc"/></linearGradient></defs>
+          <rect width="640" height="365" fill="url(#sp)"/>
+          <circle cx="320" cy="182" r="138" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="110" cy="80" r="4.5" fill="#f7d683"/><circle cx="535" cy="95" r="3.5" fill="#fff"/>
+          <path d="M0 302 Q320 278 640 302 L640 365 L0 365 Z" fill="#e6dccb"/>
         `;
       } else if (state.theme === "camp") {
         bg.innerHTML = `
-          <defs>
-            <linearGradient id="cpSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#090d16"/><stop offset="60%" stop-color="#134e4a"/><stop offset="100%" stop-color="#064e3b"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="365" fill="url(#cpSky)"/>
-          <polygon points="0,305 130,155 265,305" fill="#0f766e" opacity="0.65"/>
-          <polygon points="370,305 520,135 640,305" fill="#115e59" opacity="0.7"/>
-          <rect x="0" y="292" width="640" height="73" fill="#052e16"/>
-          <ellipse cx="320" cy="316" rx="120" ry="22" fill="${lampColor}"/>
-          <polygon points="304,316 320,278 336,316" fill="#f97316"/><circle cx="320" cy="284" r="10" fill="#fde047" opacity="0.85"/>
+          <defs><linearGradient id="cp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5efe9"/><stop offset="100%" stop-color="#f5efe4"/></linearGradient></defs>
+          <rect width="640" height="365" fill="url(#cp)"/>
+          <path d="M0 295 Q160 215 320 295 T640 295 L640 365 L0 365 Z" fill="#a8c3b0"/>
+          <ellipse cx="320" cy="316" rx="135" ry="22" fill="${glow}"/>
         `;
       } else if (state.theme === "cyber") {
         bg.innerHTML = `
-          <defs>
-            <linearGradient id="cbBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#060913"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="365" fill="url(#cbBg)"/>
-          <path d="M0 78 H640 M0 156 H640 M0 234 H640" stroke="rgba(56,189,248,0.14)" stroke-width="1"/>
-          <rect x="36" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(244,63,94,0.5)"/>
-          <rect x="468" y="64" width="136" height="90" rx="8" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.5)"/>
-          <rect x="0" y="290" width="640" height="75" fill="#0b1120"/>
-          <line x1="0" y1="290" x2="640" y2="290" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
+          <rect width="640" height="365" fill="#ece8e1"/>
+          <path d="M0 64 H640 M0 128 H640 M0 192 H640 M0 256 H640 M0 320 H640" stroke="rgba(63,108,124,0.14)" stroke-width="1"/>
+          <path d="M80 0 V365 M160 0 V365 M240 0 V365 M320 0 V365 M400 0 V365 M480 0 V365 M560 0 V365" stroke="rgba(63,108,124,0.14)" stroke-width="1"/>
+          <rect x="44" y="64" width="128" height="28" rx="14" fill="#fffdf9" stroke="rgba(43,38,35,0.14)"/>
+          <rect x="468" y="64" width="128" height="28" rx="14" fill="#fffdf9" stroke="rgba(43,38,35,0.14)"/>
         `;
       } else {
         bg.innerHTML = `
-          <defs>
-            <linearGradient id="dtWall" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="365" fill="url(#dtWall)"/>
-          <rect x="415" y="38" width="188" height="146" rx="12" fill="#090d1a" stroke="#475569" stroke-width="4"/>
-          <rect x="438" y="106" width="24" height="78" fill="#1e293b"/><rect x="470" y="84" width="28" height="100" fill="#334155"/>
-          <rect x="506" y="118" width="26" height="66" fill="#1e293b"/><rect x="540" y="96" width="36" height="88" fill="#0f172a"/>
-          <circle cx="566" cy="66" r="14" fill="#fde68a" opacity="0.75"/>
-          <rect x="34" y="68" width="132" height="94" rx="8" fill="#3b2f2f" stroke="#92400e" stroke-width="3"/>
-          <line x1="56" y1="92" x2="144" y2="136" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
-          <ellipse cx="320" cy="306" rx="220" ry="38" fill="${lampColor}"/>
-          <rect x="0" y="294" width="640" height="71" fill="#1e1b4b" opacity="0.78"/>
-          <line x1="0" y1="294" x2="640" y2="294" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+          <defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7f2e7"/><stop offset="100%" stop-color="#e8decb"/></linearGradient></defs>
+          <rect width="640" height="365" fill="url(#dt)"/>
+          <circle cx="320" cy="182" r="142" fill="none" stroke="rgba(110,101,95,0.16)" stroke-width="1.5"/>
+          <ellipse cx="320" cy="182" rx="142" ry="56" fill="none" stroke="rgba(110,101,95,0.14)" stroke-width="1.2"/>
+          <rect x="424" y="42" width="174" height="126" rx="16" fill="#fffdf9" stroke="rgba(43,38,35,0.15)" stroke-width="2"/>
+          <path d="M446 144 L486 102 L526 130 L562 92 L582 144 Z" fill="#c9d5c8"/>
+          <rect x="40" y="62" width="136" height="28" rx="14" fill="#fffdf9" stroke="rgba(43,38,35,0.14)"/>
+          <ellipse cx="320" cy="312" rx="220" ry="34" fill="${glow}"/>
+          <rect x="0" y="298" width="640" height="67" fill="#dfd4c0"/>
         `;
       }
     }
@@ -465,40 +437,34 @@
       const pet = PETS.find(p => p.id === state.pet) || PETS[0];
       const sad = moodKey === "thin" || moodKey === "critical";
       const earSvg = pet.id === "bunny"
-        ? `<ellipse cx="82" cy="${sad ? 64 : 38}" rx="15" ry="42" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}"/>
-           <ellipse cx="158" cy="${sad ? 64 : 38}" rx="15" ry="42" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}"/>`
+        ? `<ellipse cx="82" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}"/>
+           <ellipse cx="158" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}"/>`
         : pet.id === "hamster"
         ? `<circle cx="72" cy="70" r="16" fill="${pet.shade}"/><circle cx="168" cy="70" r="16" fill="${pet.shade}"/>`
-        : `<path d="M64 78 L48 ${sad ? 74 : 36} L94 66 Z" fill="${pet.shade}"/><path d="M176 78 L192 ${sad ? 74 : 36} L146 66 Z" fill="${pet.shade}"/>`;
-      const tailSvg = pet.id === "shiba"
-        ? `<path d="M168 158 Q208 126 186 106 Q168 122 162 146 Z" fill="${pet.shade}"/>`
-        : pet.id === "cat"
-        ? `<path d="M170 176 Q216 154 202 114" stroke="${pet.shade}" stroke-width="10" fill="none" stroke-linecap="round"/>`
-        : `<circle cx="174" cy="172" r="13" fill="${pet.belly}"/>`;
+        : `<path d="M66 80 Q56 42 94 68 Z" fill="${pet.shade}"/><path d="M174 80 Q184 42 146 68 Z" fill="${pet.shade}"/>`;
       const eyes = moodKey === "critical"
-        ? `<path d="M80 104 L106 116 M106 104 L80 116" stroke="#0f172a" stroke-width="4.5"/>
-           <path d="M134 104 L160 116 M160 104 L134 116" stroke="#0f172a" stroke-width="4.5"/>`
-        : `<circle cx="93" cy="110" r="11" fill="#0f172a"/><circle cx="97" cy="105" r="4" fill="#fff"/>
-           <circle cx="147" cy="110" r="11" fill="#0f172a"/><circle cx="151" cy="105" r="4" fill="#fff"/>`;
-      const darkCircles = sad
-        ? `<ellipse cx="93" cy="122" rx="13" ry="5" fill="rgba(30,41,59,0.45)"/><ellipse cx="147" cy="122" rx="13" ry="5" fill="rgba(30,41,59,0.45)"/>` : "";
+        ? `<path d="M82 106 L104 116 M104 106 L82 116" stroke="#2b2623" stroke-width="3.5" stroke-linecap="round"/>
+           <path d="M136 106 L158 116 M158 106 L136 116" stroke="#2b2623" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<circle cx="93" cy="110" r="8.5" fill="#2b2623"/><circle cx="95.5" cy="107" r="2.8" fill="#fff"/>
+           <circle cx="147" cy="110" r="8.5" fill="#2b2623"/><circle cx="149.5" cy="107" r="2.8" fill="#fff"/>`;
       const hatSvg = state.hat === "hat_cap"
-        ? `<path d="M62 72 Q120 26 178 72 Z" fill="#0284c7"/><rect x="52" y="69" width="136" height="11" rx="5" fill="#38bdf8"/>`
+        ? `<path d="M66 74 Q120 34 174 74 Z" fill="#3f6c7c"/><rect x="58" y="71" width="124" height="9" rx="4.5" fill="#2b2623"/>`
         : state.hat === "hat_visor"
-        ? `<rect x="66" y="92" width="108" height="26" rx="9" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="3"/>`
+        ? `<circle cx="93" cy="110" r="17" fill="none" stroke="#2b2623" stroke-width="3"/><circle cx="147" cy="110" r="17" fill="none" stroke="#2b2623" stroke-width="3"/><line x1="110" y1="110" x2="130" y2="110" stroke="#2b2623" stroke-width="3"/>`
         : state.hat === "hat_badge"
-        ? `<circle cx="154" cy="158" r="12" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>` : "";
+        ? `<circle cx="152" cy="158" r="11" fill="#e8b95b" stroke="#9c663b" stroke-width="2.5"/>` : "";
 
       document.getElementById("petSvg").innerHTML = `
-        <ellipse cx="120" cy="212" rx="64" ry="13" fill="rgba(0,0,0,0.38)"/>
-        ${tailSvg}${earSvg}
-        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="46" fill="${pet.fur}"/>
+        <ellipse cx="120" cy="212" rx="64" ry="12" fill="rgba(43,38,35,0.16)"/>
+        ${earSvg}
+        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="45" fill="${pet.fur}"/>
         <ellipse cx="120" cy="168" rx="${sad ? 24 : 33}" ry="28" fill="${pet.belly}"/>
-        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 56 : 51}" fill="${pet.fur}"/>
-        <ellipse cx="120" cy="133" rx="25" ry="16" fill="${pet.belly}"/>
-        ${darkCircles}${eyes}
-        <circle cx="120" cy="126" r="6.5" fill="#1e293b"/>
-        <path d="M106 141 Q120 ${sad ? 133 : 152} 134 141" stroke="#1e293b" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 55 : 50}" fill="${pet.fur}"/>
+        <ellipse cx="120" cy="133" rx="24" ry="15" fill="${pet.belly}"/>
+        <circle cx="78" cy="122" r="8" fill="#e5989b" opacity="0.55"/><circle cx="162" cy="122" r="8" fill="#e5989b" opacity="0.55"/>
+        ${eyes}
+        <circle cx="120" cy="125" r="5.5" fill="#2b2623"/>
+        <path d="M107 139 Q120 ${sad ? 132 : 149} 133 139" stroke="#2b2623" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         ${hatSvg}
       `;
       const wrap = document.getElementById("petWrap");
@@ -575,7 +541,7 @@
     let draggingFood = null;
     const ghost = document.getElementById("dragGhost");
     function startDragFood(e, food) {
-      if (state.coins < food.cost) { beep(220, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#fb7185"); return; }
+      if (state.coins < food.cost) { beep(220, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#c85a53"); return; }
       draggingFood = food;
       ghost.textContent = food.label.split(" ")[0];
       ghost.style.display = "block";
@@ -595,7 +561,7 @@
         state.mood = Math.min(100, state.mood + 12);
         state.exp += draggingFood.exp;
         beep(660, 0.14, "triangle");
-        spawnFx(`+${draggingFood.hunger} 飽肚`, "#34d399");
+        spawnFx(`+${draggingFood.hunger} 飽肚`, "#2f7d5b");
         document.getElementById("petWrap").classList.add("bounce");
         setTimeout(() => document.getElementById("petWrap").classList.remove("bounce"), 450);
         renderAll();
@@ -625,7 +591,7 @@
             if (item.type === "theme") state.theme = item.id.replace("theme_", "");
             if (item.type === "hat") state.hat = item.id.replace("hat_", "");
             beep(780, 0.16, "triangle");
-          } else { beep(210, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#fb7185"); }
+          } else { beep(210, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#c85a53"); }
           renderAll();
         };
         grid.appendChild(btn);
@@ -657,7 +623,7 @@
             state.mood = Math.min(100, state.mood + 10);
             if (getMoodState() === "critical") state.rescueReady = true;
             beep(740, 0.14, "triangle");
-            spawnFx(`+${reward} 🪙`, "#fbbf24");
+            spawnFx(`+${reward} 🪙`, "#c4841d");
             document.getElementById("feedback").textContent = `破案成功！獲得 ${reward} 金幣（連擊 ${state.combo}）。`;
             if (!state.evidenceDone && c.evidence) document.getElementById("evidenceBtn").style.display = "inline-block";
             saveState();
@@ -677,7 +643,7 @@
     let scrubMode = false;
     document.getElementById("scrubBtn").onclick = () => {
       scrubMode = !scrubMode;
-      spawnFx(scrubMode ? "喺公仔身上抹幾下！" : "結束沖涼", "#38bdf8");
+      spawnFx(scrubMode ? "喺公仔身上抹幾下！" : "結束沖涼", "#3f6c7c");
     };
     document.getElementById("petWrap").addEventListener("pointermove", e => {
       if (!scrubMode) return;
@@ -707,7 +673,7 @@
       state.patCount = 0;
       state.mood = Math.min(100, state.mood + 8);
       beep(690, 0.1, "sine");
-      spawnFx("❤️ 摸頭", "#fb7185");
+      spawnFx("❤️ 摸頭", "#c85a53");
       renderAll();
     };
     document.getElementById("knockBtn").onclick = () => {
@@ -719,7 +685,7 @@
       state.mood = Math.max(state.mood, 65);
       state.rescueReady = false;
       beep(820, 0.2, "triangle");
-      spawnFx("🚑 急救成功！", "#34d399");
+      spawnFx("🚑 急救成功！", "#2f7d5b");
       renderAll();
     };
     document.getElementById("evidenceBtn").onclick = () => {
@@ -765,7 +731,7 @@
       const b = document.getElementById("customB").value.trim();
       const c = document.getElementById("customC").value.trim();
       const d = document.getElementById("customD").value.trim();
-      if (!passage || !q || !a || !b) { spawnFx("請填寫短文、題目及選項", "#fb7185"); return; }
+      if (!passage || !q || !a || !b) { spawnFx("請填寫短文、題目及選項", "#c85a53"); return; }
       const targetLv = state.lv;
       state.customCases[targetLv] = {
         tag: "家長自訂案件", passage, q,
