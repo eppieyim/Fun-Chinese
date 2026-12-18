@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探 V3.0｜溫馨居家互動版</title>
+  <title>寵物閱讀小偵探 V3.1｜手繪溫馨版</title>
   <style>
     :root {
       --paper: #f4efe6;
       --paper-2: #fcfaf6;
-      --ink: #2c2623;
+      --ink: #382f2a;
       --muted: #70665f;
-      --line: rgba(44, 38, 35, 0.14);
+      --line: rgba(56, 47, 42, 0.14);
       --accent: #5e7d8a;
       --gold: #c68b2c;
       --ok: #3b8265;
@@ -25,11 +25,11 @@
       overflow-x: hidden;
       background: linear-gradient(180deg, #f7f3eb 0%, #ede4d5 100%);
     }
-    .app { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    .app { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
     .hud {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: rgba(252, 250, 246, 0.95); border: 1px solid var(--line);
-      border-radius: 22px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(44, 38, 35, 0.06);
+      background: rgba(252, 250, 246, 0.96); border: 1px solid var(--line);
+      border-radius: 22px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(56, 47, 42, 0.06);
     }
     .brand { font-weight: 900; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
     .brand-tag {
@@ -40,7 +40,7 @@
     .pill {
       font-family: "Noto Sans TC", sans-serif;
       background: #f5efe4; border: 1px solid var(--line);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
     }
     .pill.gold { color: var(--gold); }
     .pill.exp { color: var(--accent); }
@@ -50,20 +50,21 @@
     button {
       font-family: "Noto Sans TC", sans-serif;
       cursor: pointer; border: 1px solid var(--line); background: #fffdf9; color: var(--ink);
-      padding: 8px 13px; border-radius: 13px; font-weight: 700; font-size: 0.86rem;
-      box-shadow: 0 2px 0 rgba(44, 38, 35, 0.08);
+      padding: 8px 12px; border-radius: 13px; font-weight: 700; font-size: 0.85rem;
+      box-shadow: 0 2px 0 rgba(56, 47, 42, 0.08);
       transition: transform 0.12s ease, background 0.15s ease;
     }
     button:hover { background: #efe8dc; }
     button:active { transform: translateY(2px); }
+    button.active-slot { background: #5e7d8a; color: #fff; border-color: transparent; }
     button.primary { background: var(--accent); color: #fff; border-color: transparent; }
-    button.gold-btn { background: #e6be6a; color: #2c2623; border-color: #c68b2c; }
+    button.gold-btn { background: #e6be6a; color: #382f2a; border-color: #c68b2c; }
     .grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 14px; }
     @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
     .panel {
       background: rgba(252, 250, 246, 0.96); border: 1px solid var(--line);
       border-radius: 24px; padding: 16px; position: relative; overflow: hidden;
-      box-shadow: 0 10px 28px rgba(44, 38, 35, 0.06);
+      box-shadow: 0 10px 28px rgba(56, 47, 42, 0.06);
     }
     .stage {
       position: relative; height: 372px; border-radius: 20px; overflow: hidden;
@@ -76,11 +77,11 @@
     .stage.mood-thin .bg-svg { filter: saturate(0.66) brightness(0.9); }
     .stage.mood-critical .bg-svg { filter: saturate(0.48) brightness(0.84) sepia(0.14); }
     .speech {
-      position: absolute; top: 14px; left: 14px; max-width: 68%;
+      position: absolute; top: 14px; left: 14px; max-width: 66%;
       font-family: "Noto Sans TC", sans-serif;
       background: rgba(255, 253, 249, 0.95); border: 1px solid var(--line);
       padding: 8px 15px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
-      box-shadow: 0 4px 12px rgba(44, 38, 35, 0.08); z-index: 6;
+      box-shadow: 0 4px 12px rgba(56, 47, 42, 0.08); z-index: 6;
     }
     .sos-badge {
       position: absolute; top: 14px; right: 14px; background: var(--warn); color: #fff;
@@ -93,12 +94,12 @@
       display: none;
     }
     .pet-wrap {
-      position: relative; width: 236px; height: 236px;
+      position: relative; width: 246px; height: 246px;
       display: flex; align-items: center; justify-content: center;
       z-index: 4; margin-top: 38px; cursor: pointer;
       transform: translate3d(0px, 0px, 0);
       transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 8px 10px rgba(44, 38, 35, 0.14));
+      filter: drop-shadow(0 8px 10px rgba(56, 47, 42, 0.14));
     }
     .pet-body {
       width: 100%; height: 100%;
@@ -108,8 +109,8 @@
     }
     .pet-wrap.state-great .pet-body { animation: idleHop 2.2s ease-in-out infinite; }
     .pet-wrap.state-hungry .pet-body { animation: anxiousPace 1.1s ease-in-out infinite; }
-    .pet-wrap.state-thin .pet-body { transform: scale(0.85) translateY(14px); }
-    .pet-wrap.state-critical .pet-body { transform: scale(0.78) translateY(22px) rotate(-6deg); }
+    .pet-wrap.state-thin .pet-body { transform: scale(0.86) translateY(14px); }
+    .pet-wrap.state-critical .pet-body { transform: scale(0.8) translateY(22px) rotate(-5deg); }
     .pet-wrap.is-running .pet-body { animation: runGallop 0.34s ease-in-out infinite; }
     .pet-wrap.is-jumping .pet-body { animation: bigJump 0.52s cubic-bezier(0.2, 0.85, 0.3, 1); }
     @keyframes idleHop {
@@ -156,7 +157,7 @@
       position: absolute; width: 34px; height: 34px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.25rem; cursor: pointer; z-index: 10;
-      box-shadow: 0 4px 10px rgba(44, 38, 35, 0.22);
+      box-shadow: 0 4px 10px rgba(56, 47, 42, 0.22);
       user-select: none; touch-action: none;
     }
     .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
@@ -199,7 +200,12 @@
   <div class="drag-ghost" id="dragGhost">🍖</div>
   <div class="app">
     <header class="hud">
-      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">溫馨居家 V3.0</span></div>
+      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">手繪溫馨 V3.1</span></div>
+      <div class="btns" id="slotBtns">
+        <button data-slot="son" class="active-slot">👦 阿仔</button>
+        <button data-slot="mom">👩 媽媽</button>
+        <button data-slot="dad">👨 爸爸</button>
+      </div>
       <div class="stats">
         <span class="pill gold" id="coinsPill">🪙 0</span>
         <span class="pill exp" id="expPill">⚡ EXP 0 (Lv.1)</span>
@@ -208,7 +214,7 @@
         <span class="pill ok" id="statePill">狀態：精神奕奕</span>
       </div>
       <div class="btns">
-        <button id="toggleShopBtn">🛒 商店與裝備</button>
+        <button id="toggleShopBtn">🛒 商店與寵物</button>
         <button id="toggleParentBtn">🔒 家長後台</button>
         <button id="fontBtn">🔤 放大字體</button>
       </div>
@@ -223,7 +229,7 @@
           <div class="game-hud" id="gameHud">⏱️ 12s｜⚾ 0</div>
           <div class="pet-wrap state-great" id="petWrap">
             <div class="pet-body" id="petBody">
-              <svg id="petSvg" viewBox="0 0 240 240" width="228" height="228"></svg>
+              <svg id="petSvg" viewBox="0 0 260 260" width="242" height="242"></svg>
             </div>
             <div class="overlay-layer" id="dirtLayer"></div>
           </div>
@@ -248,24 +254,24 @@
 
         <div class="drawer" id="shopDrawer">
           <div class="sub-card">
-            <strong>🛒 打工換糧商店 & 偵探裝備</strong>
+            <strong>🛒 揀寵物（烏龜／兔仔／雀仔／貓／狗）& 居家裝備</strong>
             <div class="shop-grid" id="shopGrid"></div>
           </div>
         </div>
 
         <div class="drawer" id="parentDrawer">
           <div class="sub-card">
-            <strong>🔒 家長後台（狀態預覽、自訂題目與存檔）</strong>
+            <strong>🔒 家長後台（狀態預覽、自訂題目與目前槽位存檔）</strong>
             <div class="btns" style="margin-top:8px;">
               <button data-mood="great">精神奕奕</button>
               <button data-mood="hungry">肚餓拍門</button>
               <button data-mood="thin">變瘦耷耳</button>
               <button data-mood="critical">急需救援</button>
               <button id="grantCoinsBtn">+100 試玩金幣</button>
-              <button id="resetSaveBtn">重設存檔</button>
+              <button id="resetSaveBtn">重設目前槽位</button>
             </div>
             <div class="custom-form">
-              <strong style="font-size:0.88rem;color:var(--accent);">➕ 新增自訂閱讀題（存入本機）</strong>
+              <strong style="font-size:0.88rem;color:var(--accent);">➕ 新增自訂閱讀題（存入目前槽位）</strong>
               <textarea id="customPassage" rows="2" placeholder="輸入短文內容..."></textarea>
               <input id="customQ" placeholder="輸入題目..." />
               <div class="custom-row">
@@ -304,8 +310,11 @@
   </div>
 
   <script>
-    const SAVE_KEY = "pet_reading_detective_v3_cozy_home_save";
+    const SAVE_PREFIX = "pet_reading_detective_v3_slot_";
+    const PROFILE_KEY = "pet_reading_detective_v3_active_slot";
     const BALL_GAME_COST = 15;
+    let activeSlot = localStorage.getItem(PROFILE_KEY) || "son";
+
     const CORE_CASES = [
       { tag: "推論推理", passage: "阿明放學回家時，發現書包拉鏈半開，桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。客廳地板還有一滴未乾的水珠。", q: "根據短文，最合理的推論是什麼？", choices: ["弟弟曾經幫阿明整理書包並留字條", "小偷潛入屋內偷走水壺", "阿明忘記帶功課回校", "窗戶漏水弄濕了客廳"], ans: 0, hint: "留意「便條」、「弟弟偷笑」同「水珠」。", evidence: "桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。" },
       { tag: "科普冷知識", passage: "章魚有三顆心臟和藍色的血液。當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動，因此牠們更喜歡伏在石縫間觀察獵物。", q: "章魚為什麼不喜歡長時間高速游泳？", choices: ["游得太快會令部分心臟暫停跳動", "牠們的藍色血液會凝固", "章魚沒有尾巴推動身體", "海水太冷令牠們疲倦"], ans: 0, hint: "搵返「暫停跳動」嗰句。", evidence: "當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動" },
@@ -348,18 +357,12 @@
       };
     }
 
-    const PETS = [
-      { id: "shiba", name: "柴犬偵探", fur: "#d68a4d", shade: "#a86432", belly: "#fbf2e6" },
-      { id: "cat", name: "酷貓特工", fur: "#8d96a1", shade: "#5d6670", belly: "#f3f4f6" },
-      { id: "bunny", name: "探險兔", fur: "#b89678", shade: "#8c6d52", belly: "#faf2ea" },
-      { id: "hamster", name: "太空倉鼠", fur: "#e39d5c", shade: "#b37338", belly: "#fff4e8" }
-    ];
-
     const SHOP_ITEMS = [
-      { id: "pet_shiba", type: "pet", name: "柴犬偵探", cost: 0 },
-      { id: "pet_cat", type: "pet", name: "酷貓特工", cost: 80 },
-      { id: "pet_bunny", type: "pet", name: "探險兔", cost: 120 },
-      { id: "pet_hamster", type: "pet", name: "太空倉鼠", cost: 160 },
+      { id: "pet_turtle", type: "pet", name: "🐢 烏龜", cost: 0 },
+      { id: "pet_rabbit", type: "pet", name: "🐇 兔仔", cost: 0 },
+      { id: "pet_bird", type: "pet", name: "🐦 雀仔", cost: 0 },
+      { id: "pet_cat", type: "pet", name: "🐱 貓", cost: 0 },
+      { id: "pet_dog", type: "pet", name: "🐶 狗", cost: 0 },
       { id: "theme_detective", type: "theme", name: "陽光客廳", cost: 0 },
       { id: "theme_space", type: "theme", name: "黃昏書房", cost: 90 },
       { id: "theme_camp", type: "theme", name: "綠意陽台", cost: 110 },
@@ -378,30 +381,47 @@
     const defaultState = () => ({
       coins: 50, exp: 0, combo: 0, lv: 1, cleared: [],
       hunger: 85, clean: 80, mood: 85,
-      pet: "shiba", theme: "detective", hat: "none",
-      owned: ["pet_shiba", "theme_detective"],
+      pet: "dog", theme: "detective", hat: "none",
+      owned: ["pet_turtle", "pet_rabbit", "pet_bird", "pet_cat", "pet_dog", "theme_detective"],
       dirty: 2, firstTry: true, evidenceDone: false,
       rescueReady: false, patCount: 0, customCases: {}, lastTick: Date.now()
     });
 
-    let state = loadState();
+    function getSaveKey(slot = activeSlot) { return SAVE_PREFIX + slot; }
+
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+        const raw = JSON.parse(localStorage.getItem(getSaveKey()));
         if (!raw) return defaultState();
         const m = { ...defaultState(), ...raw };
+        m.owned = Array.from(new Set([...defaultState().owned, ...(m.owned || [])]));
         const hours = Math.min(72, Math.floor((Date.now() - (m.lastTick || Date.now())) / 3600000));
         if (hours > 0) {
-          m.hunger = Math.max(5, m.hunger - hours * 4);
-          m.clean = Math.max(10, m.clean - hours * 3);
-          m.mood = Math.max(10, m.mood - hours * 3);
-          m.dirty = Math.min(5, m.dirty + Math.floor(hours / 6));
+          m.hunger = Math.max(25, m.hunger - hours * 2);
+          m.clean = Math.max(25, m.clean - hours * 1.5);
+          m.mood = Math.max(25, m.mood - hours * 1.5);
+          m.dirty = Math.min(4, m.dirty + Math.floor(hours / 12));
           m.lastTick = Date.now();
         }
         return m;
       } catch { return defaultState(); }
     }
-    function saveState() { state.lastTick = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+
+    let state = loadState();
+    function saveState() { state.lastTick = Date.now(); localStorage.setItem(getSaveKey(), JSON.stringify(state)); }
+
+    function switchSlot(slot) {
+      saveState();
+      activeSlot = slot;
+      localStorage.setItem(PROFILE_KEY, slot);
+      document.querySelectorAll("#slotBtns [data-slot]").forEach(b => {
+        b.classList.toggle("active-slot", b.dataset.slot === slot);
+      });
+      state = loadState();
+      petX = 0; petDir = 1;
+      renderAll();
+      spawnFx(`已切換至 ${slot === "son" ? "阿仔" : slot === "mom" ? "媽媽" : "爸爸"}`, "#5e7d8a");
+    }
 
     let audioCtx = null;
     function beep(freq = 520, dur = 0.12, type = "sine") {
@@ -504,44 +524,116 @@
         <ellipse cx="240" cy="185" rx="95" ry="52" fill="${lampGlow}"/>
         <rect x="0" y="278" width="640" height="94" fill="${floorColor}"/>
         <line x1="0" y1="278" x2="640" y2="278" stroke="#9e7853" stroke-width="3"/>
-        <ellipse cx="320" cy="322" rx="175" ry="30" fill="${rugColor}" stroke="rgba(44,38,35,0.08)" stroke-width="2"/>
+        <ellipse cx="320" cy="322" rx="175" ry="30" fill="${rugColor}" stroke="rgba(56,47,42,0.08)" stroke-width="2"/>
       `;
     }
 
     function renderPet(moodKey) {
-      const pet = PETS.find(p => p.id === state.pet) || PETS[0];
-      const sad = moodKey === "thin" || moodKey === "critical";
-      const earSvg = pet.id === "bunny"
-        ? `<ellipse cx="82" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>
-           <ellipse cx="158" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`
-        : pet.id === "hamster"
-        ? `<circle cx="72" cy="70" r="16" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/><circle cx="168" cy="70" r="16" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`
-        : `<path d="M66 80 Q56 42 94 68 Z" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/><path d="M174 80 Q184 42 146 68 Z" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`;
-      const eyes = moodKey === "critical"
-        ? `<path d="M82 106 L104 116 M104 106 L82 116" stroke="#2c2623" stroke-width="3.5" stroke-linecap="round"/>
-           <path d="M136 106 L158 116 M158 106 L136 116" stroke="#2c2623" stroke-width="3.5" stroke-linecap="round"/>`
-        : `<circle cx="93" cy="110" r="8.5" fill="#2c2623"/><circle cx="95.5" cy="107" r="2.8" fill="#fff"/>
-           <circle cx="147" cy="110" r="8.5" fill="#2c2623"/><circle cx="149.5" cy="107" r="2.8" fill="#fff"/>`;
+      const happy = Date.now() < patUntil;
+      const stroke = "#4a3f38";
+
+      const faceBase = (eyesY = 122) => {
+        const eyes = moodKey === "critical"
+          ? `<path d="M98 ${eyesY} L114 ${eyesY+8} M114 ${eyesY} L98 ${eyesY+8}" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round"/>
+             <path d="M146 ${eyesY} L162 ${eyesY+8} M162 ${eyesY} L146 ${eyesY+8}" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round"/>`
+          : happy
+          ? `<path d="M97 ${eyesY+3} Q106 ${eyesY-6} 115 ${eyesY+3}" stroke="${stroke}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+             <path d="M145 ${eyesY+3} Q154 ${eyesY-6} 163 ${eyesY+3}" stroke="${stroke}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+          : `<circle cx="106" cy="${eyesY}" r="5.5" fill="${stroke}"/><circle cx="108" cy="${eyesY-2}" r="1.8" fill="#fffdf9"/>
+             <circle cx="154" cy="${eyesY}" r="5.5" fill="${stroke}"/><circle cx="156" cy="${eyesY-2}" r="1.8" fill="#fffdf9"/>`;
+        return `
+          <ellipse cx="90" cy="${eyesY+15}" rx="12" ry="7" fill="#e8998d" opacity="0.52"/>
+          <ellipse cx="170" cy="${eyesY+15}" rx="12" ry="7" fill="#e8998d" opacity="0.52"/>
+          ${eyes}
+        `;
+      };
+
       const hatSvg = state.hat === "hat_cap"
-        ? `<path d="M66 74 Q120 34 174 74 Z" fill="#5e7d8a" stroke="#2c2623" stroke-width="2.4"/><rect x="58" y="71" width="124" height="9" rx="4.5" fill="#2c2623"/>`
+        ? `<path d="M84 82 Q130 44 176 82 Z" fill="#6f8d9a" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+           <rect x="76" y="79" width="108" height="8" rx="4" fill="#4a3f38"/>`
         : state.hat === "hat_visor"
-        ? `<circle cx="93" cy="110" r="17" fill="none" stroke="#2c2623" stroke-width="3"/><circle cx="147" cy="110" r="17" fill="none" stroke="#2c2623" stroke-width="3"/><line x1="110" y1="110" x2="130" y2="110" stroke="#2c2623" stroke-width="3"/>`
+        ? `<circle cx="106" cy="122" r="16" fill="none" stroke="${stroke}" stroke-width="3"/>
+           <circle cx="154" cy="122" r="16" fill="none" stroke="${stroke}" stroke-width="3"/>
+           <line x1="122" y1="122" x2="138" y2="122" stroke="${stroke}" stroke-width="3"/>`
         : state.hat === "hat_badge"
-        ? `<circle cx="152" cy="158" r="11" fill="#e6be6a" stroke="#2c2623" stroke-width="2.4"/>` : "";
+        ? `<circle cx="164" cy="186" r="11" fill="#edd084" stroke="${stroke}" stroke-width="2.6"/>`
+        : "";
+
+      let art = "";
+      if (state.pet === "turtle") {
+        art = `
+          <path d="M68 192 Q52 178 60 166" stroke="#7d9d82" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <ellipse cx="92" cy="212" rx="18" ry="11" fill="#89aa8e" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="168" cy="212" rx="18" ry="11" fill="#89aa8e" stroke="${stroke}" stroke-width="3"/>
+          <path d="M66 196 Q130 112 194 196 Z" fill="#7ea384" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M98 184 L130 154 L162 184 Z" fill="#a8c4a6" opacity="0.7"/>
+          <ellipse cx="186" cy="158" rx="34" ry="29" fill="#95b598" stroke="${stroke}" stroke-width="3.2"/>
+          <circle cx="195" cy="152" r="4.5" fill="${stroke}"/>
+          <ellipse cx="182" cy="166" rx="9" ry="5" fill="#e8998d" opacity="0.5"/>
+          <path d="M196 167 Q204 172 211 166" stroke="${stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (state.pet === "rabbit") {
+        art = `
+          <path d="M100 94 Q80 28 104 28 Q118 32 116 92" fill="#e8d8c8" stroke="${stroke}" stroke-width="3.2"/>
+          <path d="M160 94 Q180 28 156 28 Q142 32 144 92" fill="#e8d8c8" stroke="${stroke}" stroke-width="3.2"/>
+          <ellipse cx="130" cy="182" rx="52" ry="42" fill="#efe3d6" stroke="${stroke}" stroke-width="3.2"/>
+          <ellipse cx="130" cy="126" rx="50" ry="42" fill="#efe3d6" stroke="${stroke}" stroke-width="3.2"/>
+          ${faceBase(122)}
+          <path d="M124 134 L136 134 L130 141 Z" fill="#e5989b"/>
+          <path d="M119 147 Q130 156 141 147" stroke="${stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (state.pet === "bird") {
+        art = `
+          <path d="M74 174 Q48 164 56 192 Q78 190 88 182" fill="#89a8b8" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="152" rx="52" ry="58" fill="#a8c3cf" stroke="${stroke}" stroke-width="3.2"/>
+          <ellipse cx="134" cy="166" rx="34" ry="38" fill="#f7efe4"/>
+          <path d="M76 144 Q52 152 68 176 Q88 172 94 156" fill="#89a8b8" stroke="${stroke}" stroke-width="3"/>
+          <path d="M166 144 Q190 152 174 176 Q154 172 148 156" fill="#89a8b8" stroke="${stroke}" stroke-width="3"/>
+          ${faceBase(116)}
+          <path d="M122 128 L138 128 L130 143 Z" fill="#e6a84f" stroke="${stroke}" stroke-width="2.5"/>
+          <path d="M114 206 L114 224 M146 206 L146 224" stroke="#c68b2c" stroke-width="4" stroke-linecap="round"/>
+        `;
+      } else if (state.pet === "cat") {
+        art = `
+          <path d="M68 198 Q42 172 58 148" stroke="#d9a15b" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <ellipse cx="130" cy="186" rx="50" ry="38" fill="#e4b36d" stroke="${stroke}" stroke-width="3.2"/>
+          <path d="M84 102 L76 58 L116 86 Z" fill="#e4b36d" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M176 102 L184 58 L144 86 Z" fill="#e4b36d" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+          <ellipse cx="130" cy="124" rx="54" ry="44" fill="#e4b36d" stroke="${stroke}" stroke-width="3.2"/>
+          <path d="M122 82 V98 M138 82 V98 M80 124 H94 M166 124 H180" stroke="#9e6d32" stroke-width="3.5" stroke-linecap="round"/>
+          ${faceBase(120)}
+          <path d="M124 134 L136 134 L130 140 Z" fill="#e5989b"/>
+          <path d="M114 146 Q122 153 130 146 Q138 153 146 146" stroke="${stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M125 151 Q130 165 136 151 Z" fill="#eb8b95"/>
+        `;
+      } else {
+        art = `
+          <path d="M68 194 Q46 184 56 164" stroke="#7d8287" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <ellipse cx="130" cy="186" rx="54" ry="38" fill="#8f959c" stroke="${stroke}" stroke-width="3.2"/>
+          <path d="M74 114 Q62 152 86 160 Q98 134 96 112" fill="#767c82" stroke="${stroke}" stroke-width="3"/>
+          <path d="M186 114 Q198 152 174 160 Q162 134 164 112" fill="#767c82" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="124" rx="54" ry="44" fill="#8f959c" stroke="${stroke}" stroke-width="3.2"/>
+          <ellipse cx="130" cy="144" rx="34" ry="23" fill="#ebd6be"/>
+          ${faceBase(118)}
+          <ellipse cx="130" cy="134" rx="9" ry="6.5" fill="${stroke}"/>
+          <path d="M114 148 Q122 156 130 148 Q138 156 146 148" stroke="${stroke}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        `;
+      }
 
       document.getElementById("petSvg").innerHTML = `
-        <ellipse cx="120" cy="212" rx="64" ry="12" fill="rgba(44,38,35,0.18)"/>
-        ${earSvg}
-        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="45" fill="${pet.fur}" stroke="#2c2623" stroke-width="2.6"/>
-        <ellipse cx="120" cy="168" rx="${sad ? 24 : 33}" ry="28" fill="${pet.belly}"/>
-        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 55 : 50}" fill="${pet.fur}" stroke="#2c2623" stroke-width="2.6"/>
-        <ellipse cx="120" cy="133" rx="24" ry="15" fill="${pet.belly}"/>
-        <circle cx="78" cy="122" r="8" fill="#e5989b" opacity="0.55"/><circle cx="162" cy="122" r="8" fill="#e5989b" opacity="0.55"/>
-        ${eyes}
-        <circle cx="120" cy="125" r="5.5" fill="#2c2623"/>
-        <path d="M107 139 Q120 ${sad ? 132 : 149} 133 139" stroke="#2c2623" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-        ${hatSvg}
+        <defs>
+          <filter id="sketchSoft" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <ellipse cx="130" cy="228" rx="68" ry="12" fill="rgba(56,47,42,0.16)"/>
+        <g filter="url(#sketchSoft)">
+          ${art}
+          ${hatSvg}
+        </g>
       `;
+
       const wrap = document.getElementById("petWrap");
       wrap.classList.remove("state-great", "state-hungry", "state-thin", "state-critical");
       wrap.classList.add(`state-${moodKey}`);
@@ -552,16 +644,16 @@
       for (let i = 0; i < state.dirty; i++) {
         const s = document.createElement("div");
         s.className = "smudge";
-        s.style.left = (28 + (i * 41) % 140) + "px";
-        s.style.top = (45 + (i * 57) % 120) + "px";
+        s.style.left = (32 + (i * 42) % 145) + "px";
+        s.style.top = (48 + (i * 55) % 125) + "px";
         dirt.appendChild(s);
       }
       if (moodKey === "critical" || state.dirty >= 4) {
         const fly = document.createElement("div");
         fly.className = "fly";
         fly.textContent = "🪰";
-        fly.style.left = "175px";
-        fly.style.top = "36px";
+        fly.style.left = "182px";
+        fly.style.top = "38px";
         dirt.appendChild(fly);
       }
     }
@@ -656,13 +748,14 @@
           (item.type === "theme" && state.theme === item.id.replace("theme_", "")) ||
           (item.type === "hat" && state.hat === item.id.replace("hat_", ""));
         const btn = document.createElement("button");
-        btn.textContent = equipped ? `✅ ${item.name}` : owned ? `著用 ${item.name}` : `${item.name} (${item.cost}🪙)`;
+        btn.textContent = equipped ? `✅ ${item.name}` : owned ? `揀 ${item.name}` : `${item.name} (${item.cost}🪙)`;
         btn.onclick = () => {
           if (owned) {
             if (item.type === "pet") state.pet = item.id.replace("pet_", "");
             if (item.type === "theme") state.theme = item.id.replace("theme_", "");
             if (item.type === "hat") state.hat = item.id.replace("hat_", "");
             beep(580, 0.1);
+            if (item.type === "pet") triggerJump(`轉咗 ${item.name} 陪你查案！`);
           } else if (state.coins >= item.cost) {
             state.coins -= item.cost; state.owned.push(item.id);
             if (item.type === "pet") state.pet = item.id.replace("pet_", "");
@@ -847,7 +940,7 @@
         ball.className = "game-ball";
         ball.textContent = isGold ? "🥎" : "⚾";
         ball.style.background = isGold ? "#fde68a" : "#ffffff";
-        ball.style.border = `2px solid ${isGold ? "#d97706" : "#2c2623"}`;
+        ball.style.border = `2px solid ${isGold ? "#d97706" : "#382f2a"}`;
 
         const xPct = 14 + Math.random() * 72;
         let y = 36;
@@ -903,7 +996,8 @@
         return;
       }
 
-      const step = playing ? 48 : moodKey === "great" ? 22 : 10;
+      const speedFactor = state.pet === "turtle" ? 0.5 : state.pet === "bird" ? 1.35 : 1;
+      const step = (playing ? 48 : moodKey === "great" ? 22 : 10) * speedFactor;
       if (Math.random() < (playing ? 0.85 : 0.45)) {
         petDir = Math.random() < 0.5 ? -1 : 1;
       }
@@ -915,6 +1009,13 @@
         if (playing) spawnFx("✨", "#c68b2c");
       }
     }, 850);
+
+    document.querySelectorAll("#slotBtns [data-slot]").forEach(btn => {
+      btn.onclick = () => switchSlot(btn.dataset.slot);
+    });
+    document.querySelectorAll("#slotBtns [data-slot]").forEach(b => {
+      b.classList.toggle("active-slot", b.dataset.slot === activeSlot);
+    });
 
     document.getElementById("knockBtn").onclick = () => {
       beep(320, 0.12, "square");
@@ -963,7 +1064,11 @@
       };
     });
     document.getElementById("grantCoinsBtn").onclick = () => { state.coins += 100; renderAll(); };
-    document.getElementById("resetSaveBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); state = defaultState(); renderAll(); };
+    document.getElementById("resetSaveBtn").onclick = () => {
+      localStorage.removeItem(getSaveKey());
+      state = defaultState();
+      renderAll();
+    };
     document.getElementById("addCustomBtn").onclick = () => {
       const passage = document.getElementById("customPassage").value.trim();
       const q = document.getElementById("customQ").value.trim();
