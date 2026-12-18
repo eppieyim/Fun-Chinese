@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探 V3.0｜Happy Pet 拼貼版</title>
+  <title>寵物閱讀小偵探 V3.0｜溫馨居家互動版</title>
   <style>
     :root {
-      --paper: #f8f5ef;
-      --ink: #1e293b;
-      --muted: #475569;
-      --line: rgba(30, 41, 59, 0.16);
-      --accent: #1d6fa5;
-      --gold: #d97706;
-      --ok: #0f766e;
-      --warn: #be123c;
+      --paper: #f4efe6;
+      --paper-2: #fcfaf6;
+      --ink: #2c2623;
+      --muted: #70665f;
+      --line: rgba(44, 38, 35, 0.14);
+      --accent: #5e7d8a;
+      --gold: #c68b2c;
+      --ok: #3b8265;
+      --warn: #c45b52;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -22,34 +23,24 @@
       color: var(--ink);
       min-height: 100vh;
       overflow-x: hidden;
-      position: relative;
-      background:
-        radial-gradient(circle at 82% 14%, rgba(255, 192, 214, 0.55), transparent 24%),
-        radial-gradient(circle at 12% 86%, rgba(255, 192, 214, 0.45), transparent 26%),
-        radial-gradient(circle at 50% 0%, #56a8dc 0%, #2b7bb5 58%, #1e5f91 100%);
-    }
-    /* 全頁拼貼底層（肉球＋皺紙雲朵＋寵物大頭剪影） */
-    .page-collage {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 0; opacity: 0.92;
+      background: linear-gradient(180deg, #f7f3eb 0%, #ede4d5 100%);
     }
     .app { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
     .hud {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: rgba(255, 253, 249, 0.93); border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 24px; padding: 12px 16px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
-      backdrop-filter: blur(8px);
+      background: rgba(252, 250, 246, 0.95); border: 1px solid var(--line);
+      border-radius: 22px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(44, 38, 35, 0.06);
     }
     .brand { font-weight: 900; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
     .brand-tag {
-      font-family: "Noto Sans TC", sans-serif; font-size: 0.78rem; font-weight: 800;
-      background: #ffe0ec; color: #9d174d; padding: 3px 10px; border-radius: 999px;
+      font-family: "Noto Sans TC", sans-serif; font-size: 0.78rem; font-weight: 700;
+      background: #e8dfd1; color: #5c5047; padding: 3px 10px; border-radius: 999px;
     }
     .stats { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
       font-family: "Noto Sans TC", sans-serif;
-      background: #f1f7fc; border: 1px solid var(--line);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 800;
+      background: #f5efe4; border: 1px solid var(--line);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
     }
     .pill.gold { color: var(--gold); }
     .pill.exp { color: var(--accent); }
@@ -58,65 +49,97 @@
     .btns { display: flex; flex-wrap: wrap; gap: 8px; }
     button {
       font-family: "Noto Sans TC", sans-serif;
-      cursor: pointer; border: 1.5px solid var(--line); background: #fffdf9; color: var(--ink);
-      padding: 8px 13px; border-radius: 14px; font-weight: 700; font-size: 0.86rem;
-      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+      cursor: pointer; border: 1px solid var(--line); background: #fffdf9; color: var(--ink);
+      padding: 8px 13px; border-radius: 13px; font-weight: 700; font-size: 0.86rem;
+      box-shadow: 0 2px 0 rgba(44, 38, 35, 0.08);
       transition: transform 0.12s ease, background 0.15s ease;
     }
-    button:hover { background: #e8f3fb; }
+    button:hover { background: #efe8dc; }
     button:active { transform: translateY(2px); }
-    button.primary { background: #1d6fa5; color: #fff; border-color: transparent; }
-    button.gold-btn { background: #f59e0b; color: #1e293b; border-color: #b45309; }
+    button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    button.gold-btn { background: #e6be6a; color: #2c2623; border-color: #c68b2c; }
     .grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 14px; }
     @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
     .panel {
-      background: rgba(255, 253, 249, 0.94); border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 26px; padding: 16px; position: relative; overflow: hidden;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
-      backdrop-filter: blur(8px);
+      background: rgba(252, 250, 246, 0.96); border: 1px solid var(--line);
+      border-radius: 24px; padding: 16px; position: relative; overflow: hidden;
+      box-shadow: 0 10px 28px rgba(44, 38, 35, 0.06);
     }
     .stage {
-      position: relative; height: 372px; border-radius: 22px; overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.9); user-select: none; touch-action: none;
+      position: relative; height: 372px; border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--line); user-select: none; touch-action: none;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: inset 0 0 0 2px rgba(30, 41, 59, 0.08);
+      background: #f5efe4;
     }
     .bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter 0.35s ease; }
-    .stage.mood-hungry .bg-svg { filter: saturate(0.84) brightness(0.95); }
-    .stage.mood-thin .bg-svg { filter: saturate(0.62) brightness(0.88); }
-    .stage.mood-critical .bg-svg { filter: saturate(0.45) brightness(0.82) hue-rotate(-14deg); }
+    .stage.mood-hungry .bg-svg { filter: saturate(0.86) brightness(0.96); }
+    .stage.mood-thin .bg-svg { filter: saturate(0.66) brightness(0.9); }
+    .stage.mood-critical .bg-svg { filter: saturate(0.48) brightness(0.84) sepia(0.14); }
     .speech {
-      position: absolute; top: 14px; left: 14px; max-width: 72%;
+      position: absolute; top: 14px; left: 14px; max-width: 68%;
       font-family: "Noto Sans TC", sans-serif;
-      background: #fffdf9; border: 2px solid var(--ink);
-      padding: 8px 15px; border-radius: 999px; font-size: 0.88rem; font-weight: 800;
-      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16); z-index: 6;
+      background: rgba(255, 253, 249, 0.95); border: 1px solid var(--line);
+      padding: 8px 15px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
+      box-shadow: 0 4px 12px rgba(44, 38, 35, 0.08); z-index: 6;
     }
     .sos-badge {
       position: absolute; top: 14px; right: 14px; background: var(--warn); color: #fff;
       padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: none; z-index: 7;
     }
-    .pet-wrap {
-      position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.28s ease; z-index: 4; margin-top: 26px;
-      filter: drop-shadow(0 8px 0 rgba(15, 23, 42, 0.18));
+    .game-hud {
+      position: absolute; top: 14px; right: 14px; z-index: 11;
+      background: rgba(255, 253, 249, 0.95); border: 1.5px solid var(--line);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; font-weight: 800;
+      display: none;
     }
-    .pet-wrap.state-great { animation: idleFloat 2.6s ease-in-out infinite; }
-    .pet-wrap.state-hungry { animation: knockShake 1.9s ease-in-out infinite; }
-    .pet-wrap.state-thin { transform: scale(0.85) translateY(14px); }
-    .pet-wrap.state-critical { transform: scale(0.78) translateY(22px) rotate(-6deg); }
-    .pet-wrap.bounce { animation: bounce 0.45s ease; }
-    @keyframes idleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    @keyframes knockShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-    @keyframes bounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-18px) scale(1.05); } }
+    .pet-wrap {
+      position: relative; width: 236px; height: 236px;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 4; margin-top: 38px; cursor: pointer;
+      transform: translate3d(0px, 0px, 0);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 8px 10px rgba(44, 38, 35, 0.14));
+    }
+    .pet-body {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transform-origin: 50% 88%;
+      transition: transform 0.28s ease;
+    }
+    .pet-wrap.state-great .pet-body { animation: idleHop 2.2s ease-in-out infinite; }
+    .pet-wrap.state-hungry .pet-body { animation: anxiousPace 1.1s ease-in-out infinite; }
+    .pet-wrap.state-thin .pet-body { transform: scale(0.85) translateY(14px); }
+    .pet-wrap.state-critical .pet-body { transform: scale(0.78) translateY(22px) rotate(-6deg); }
+    .pet-wrap.is-running .pet-body { animation: runGallop 0.34s ease-in-out infinite; }
+    .pet-wrap.is-jumping .pet-body { animation: bigJump 0.52s cubic-bezier(0.2, 0.85, 0.3, 1); }
+    @keyframes idleHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(-9px) rotate(1.5deg); }
+      75% { transform: translateY(0) rotate(-1.5deg); }
+    }
+    @keyframes anxiousPace {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-5px) rotate(-2deg); }
+      75% { transform: translateX(5px) rotate(2deg); }
+    }
+    @keyframes runGallop {
+      0%, 100% { transform: translateY(0) rotate(-5deg) scaleX(1.04); }
+      50% { transform: translateY(-16px) rotate(5deg) scaleX(0.97); }
+    }
+    @keyframes bigJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(6px) scale(1.08, 0.9); }
+      60% { transform: translateY(-34px) scale(0.95, 1.06); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
     .overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
     .smudge {
       position: absolute; width: 44px; height: 32px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(124, 92, 62, 0.6), rgba(124, 92, 62, 0));
+      background: radial-gradient(circle, rgba(124, 92, 62, 0.52), rgba(124, 92, 62, 0));
     }
     .soap {
       position: absolute; width: 24px; height: 24px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(190, 235, 245, 0.88));
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(214, 236, 245, 0.88));
       border: 1px solid rgba(255,255,255,0.95);
       animation: popFade 0.65s ease forwards;
     }
@@ -124,33 +147,40 @@
     .fly { position: absolute; font-size: 0.9rem; animation: flyOrbit 2.2s linear infinite; }
     @keyframes flyOrbit { 0% { transform: translate(0,0); } 50% { transform: translate(16px,-10px); } 100% { transform: translate(0,0); } }
     .fx-float {
-      position: absolute; pointer-events: none; font-weight: 900; font-size: 1rem;
+      position: absolute; pointer-events: none; font-weight: 800; font-size: 1rem;
       font-family: "Noto Sans TC", sans-serif;
       animation: floatUp 0.95s ease forwards; z-index: 12;
     }
     @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-48px); } }
+    .game-ball {
+      position: absolute; width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; cursor: pointer; z-index: 10;
+      box-shadow: 0 4px 10px rgba(44, 38, 35, 0.22);
+      user-select: none; touch-action: none;
+    }
     .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .meter { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+    .meter { background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
     .meter label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-family: "Noto Sans TC", sans-serif; }
-    .bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2b7bb5, #f472b6); width: 100%; }
+    .bar { height: 8px; background: #e6dfd3; border-radius: 999px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #6b8e9b, #529c7b); width: 100%; }
     .food-dock { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .food-item {
       font-family: "Noto Sans TC", sans-serif;
-      background: #fffdf9; border: 1.5px dashed #2b7bb5; border-radius: 14px;
+      background: #fffdf9; border: 1.5px dashed #b59a7a; border-radius: 14px;
       padding: 8px 12px; font-size: 0.86rem; font-weight: 700; cursor: grab; user-select: none; touch-action: none;
     }
     .drag-ghost { position: fixed; pointer-events: none; z-index: 999; font-size: 2.2rem; transform: translate(-50%, -50%); display: none; }
     .passage {
-      background: #f8fafc; border: 1px solid var(--line); border-radius: 18px;
+      background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px;
       padding: 16px; line-height: 1.95; font-size: 1.02rem; margin: 10px 0;
     }
     .passage.large { font-size: 1.2rem; }
     .choices { display: grid; gap: 8px; }
     .choice { text-align: left; padding: 12px 14px; border-radius: 14px; background: #fffdf9; border: 1px solid var(--line); }
-    .choice.correct { background: #dcfce7; border-color: var(--ok); color: #14532d; }
-    .choice.wrong { background: #ffe4e6; border-color: var(--warn); color: #881337; }
-    .sub-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 12px; }
+    .choice.correct { background: #e1f1e9; border-color: var(--ok); color: #1b4d38; }
+    .choice.wrong { background: #f8e5e3; border-color: var(--warn); color: #7a2924; }
+    .sub-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 12px; }
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 8px; }
     .drawer { display: none; margin-top: 12px; }
     .drawer.open { display: block; }
@@ -166,32 +196,10 @@
   </style>
 </head>
 <body>
-  <!-- 全頁拼貼底層 -->
-  <svg class="page-collage" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <!-- 左上角肉球與橘狗貼紙 -->
-    <g transform="translate(95,70) rotate(-14)" opacity="0.55">
-      <ellipse cx="0" cy="14" rx="22" ry="17" fill="#fce7dc"/>
-      <circle cx="-24" cy="-10" r="10" fill="#fce7dc"/><circle cx="-7" cy="-23" r="10.5" fill="#fce7dc"/>
-      <circle cx="12" cy="-23" r="10.5" fill="#fce7dc"/><circle cx="28" cy="-8" r="9.5" fill="#fce7dc"/>
-    </g>
-    <!-- 右上角揉皺紙粉紅雲朵 -->
-    <path d="M1230 95 Q1265 45 1320 68 Q1365 38 1405 88 Q1435 128 1390 165 Q1335 182 1285 162 Q1225 168 1230 95 Z"
-      fill="#f5c6d6" stroke="#fff" stroke-width="4" opacity="0.72"/>
-    <!-- 左下角粉紅雲朵與肉球 -->
-    <path d="M40 710 Q75 660 135 680 Q180 655 215 708 Q230 756 175 785 Q110 795 62 775 Z"
-      fill="#f5c6d6" stroke="#fff" stroke-width="4" opacity="0.65"/>
-    <!-- 右下角肉球 -->
-    <g transform="translate(1320,790) rotate(18)" opacity="0.5">
-      <ellipse cx="0" cy="14" rx="22" ry="17" fill="#fce7dc"/>
-      <circle cx="-24" cy="-10" r="10" fill="#fce7dc"/><circle cx="-7" cy="-23" r="10.5" fill="#fce7dc"/>
-      <circle cx="12" cy="-23" r="10.5" fill="#fce7dc"/><circle cx="28" cy="-8" r="9.5" fill="#fce7dc"/>
-    </g>
-  </svg>
-
   <div class="drag-ghost" id="dragGhost">🍖</div>
   <div class="app">
     <header class="hud">
-      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">Happy Pet V3.0</span></div>
+      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">溫馨居家 V3.0</span></div>
       <div class="stats">
         <span class="pill gold" id="coinsPill">🪙 0</span>
         <span class="pill exp" id="expPill">⚡ EXP 0 (Lv.1)</span>
@@ -212,8 +220,11 @@
           <svg class="bg-svg" id="bgSvg" viewBox="0 0 640 372" preserveAspectRatio="xMidYMid slice"></svg>
           <div class="speech" id="speech">偵探報到！完成閱讀案件，賺金幣幫我買糧啦！</div>
           <div class="sos-badge" id="sosBadge">SOS 急需救援</div>
+          <div class="game-hud" id="gameHud">⏱️ 12s｜⚾ 0</div>
           <div class="pet-wrap state-great" id="petWrap">
-            <svg id="petSvg" viewBox="0 0 240 240" width="228" height="228"></svg>
+            <div class="pet-body" id="petBody">
+              <svg id="petSvg" viewBox="0 0 240 240" width="228" height="228"></svg>
+            </div>
             <div class="overlay-layer" id="dirtLayer"></div>
           </div>
           <div class="overlay-layer" id="fxLayer"></div>
@@ -229,6 +240,8 @@
         <div class="btns" style="margin-top:10px;">
           <button id="scrubBtn">🧽 抹泡泡沖涼</button>
           <button id="patBtn">🖐️ 摸頭互動</button>
+          <button id="playBtn">🎾 陪玩跑跳</button>
+          <button id="ballGameBtn">⚾ 接波仔 (15🪙)</button>
           <button id="knockBtn">🚪 拍門叫喚</button>
           <button class="gold-btn" id="rescueBtn" style="display:none;">🚑 領取急救糧</button>
         </div>
@@ -291,7 +304,8 @@
   </div>
 
   <script>
-    const SAVE_KEY = "pet_reading_detective_v3_collage_save";
+    const SAVE_KEY = "pet_reading_detective_v3_cozy_home_save";
+    const BALL_GAME_COST = 15;
     const CORE_CASES = [
       { tag: "推論推理", passage: "阿明放學回家時，發現書包拉鏈半開，桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。客廳地板還有一滴未乾的水珠。", q: "根據短文，最合理的推論是什麼？", choices: ["弟弟曾經幫阿明整理書包並留字條", "小偷潛入屋內偷走水壺", "阿明忘記帶功課回校", "窗戶漏水弄濕了客廳"], ans: 0, hint: "留意「便條」、「弟弟偷笑」同「水珠」。", evidence: "桌上多了一張寫着「明天記得帶水壺」的便條，而弟弟正躲在沙發後偷笑。" },
       { tag: "科普冷知識", passage: "章魚有三顆心臟和藍色的血液。當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動，因此牠們更喜歡伏在石縫間觀察獵物。", q: "章魚為什麼不喜歡長時間高速游泳？", choices: ["游得太快會令部分心臟暫停跳動", "牠們的藍色血液會凝固", "章魚沒有尾巴推動身體", "海水太冷令牠們疲倦"], ans: 0, hint: "搵返「暫停跳動」嗰句。", evidence: "當牠游得太快時，其中兩顆負責向鰓輸送氧氣的心臟會暫停跳動" },
@@ -335,10 +349,10 @@
     }
 
     const PETS = [
-      { id: "shiba", name: "柴犬偵探", fur: "#df7e38", shade: "#a8561e", belly: "#fbe9d7" },
-      { id: "cat", name: "酷貓特工", fur: "#9ca3af", shade: "#4b5563", belly: "#f3f4f6" },
-      { id: "bunny", name: "探險兔", fur: "#b08968", shade: "#7c583c", belly: "#f7ede2" },
-      { id: "hamster", name: "太空倉鼠", fur: "#e59a52", shade: "#b36c2a", belly: "#fff2e2" }
+      { id: "shiba", name: "柴犬偵探", fur: "#d68a4d", shade: "#a86432", belly: "#fbf2e6" },
+      { id: "cat", name: "酷貓特工", fur: "#8d96a1", shade: "#5d6670", belly: "#f3f4f6" },
+      { id: "bunny", name: "探險兔", fur: "#b89678", shade: "#8c6d52", belly: "#faf2ea" },
+      { id: "hamster", name: "太空倉鼠", fur: "#e39d5c", shade: "#b37338", belly: "#fff4e8" }
     ];
 
     const SHOP_ITEMS = [
@@ -346,10 +360,10 @@
       { id: "pet_cat", type: "pet", name: "酷貓特工", cost: 80 },
       { id: "pet_bunny", type: "pet", name: "探險兔", cost: 120 },
       { id: "pet_hamster", type: "pet", name: "太空倉鼠", cost: 160 },
-      { id: "theme_detective", type: "theme", name: "Happy Pet 藍", cost: 0 },
-      { id: "theme_space", type: "theme", name: "星夜拼貼", cost: 90 },
-      { id: "theme_camp", type: "theme", name: "草地貼紙", cost: 110 },
-      { id: "theme_cyber", type: "theme", name: "粉彩格仔", cost: 150 },
+      { id: "theme_detective", type: "theme", name: "陽光客廳", cost: 0 },
+      { id: "theme_space", type: "theme", name: "黃昏書房", cost: 90 },
+      { id: "theme_camp", type: "theme", name: "綠意陽台", cost: 110 },
+      { id: "theme_cyber", type: "theme", name: "奶油臥室", cost: 150 },
       { id: "hat_cap", type: "hat", name: "偵探帽", cost: 60 },
       { id: "hat_visor", type: "hat", name: "圓框眼鏡", cost: 130 },
       { id: "hat_badge", type: "hat", name: "金徽章", cost: 180 }
@@ -410,7 +424,7 @@
       return "great";
     }
 
-    function spawnFx(text, color = "#1d6fa5") {
+    function spawnFx(text, color = "#5e7d8a") {
       const el = document.createElement("div");
       el.className = "fx-float";
       el.textContent = text;
@@ -421,64 +435,76 @@
       setTimeout(() => el.remove(), 950);
     }
 
-    function pawSvg(x, y, rot = 0, fill = "#fce7dc") {
-      return `<g transform="translate(${x},${y}) rotate(${rot})" fill="${fill}" opacity="0.82">
-        <ellipse cx="0" cy="7" rx="12" ry="9.5"/>
-        <circle cx="-13" cy="-5" r="5.5"/><circle cx="-4" cy="-12" r="5.8"/><circle cx="6.5" cy="-12" r="5.8"/><circle cx="15" cy="-4" r="5"/>
-      </g>`;
+    let patUntil = 0;
+    let playUntil = 0;
+    let petX = 0;
+    let petDir = 1;
+    let isJumping = false;
+
+    function applyPetTransform() {
+      const wrap = document.getElementById("petWrap");
+      wrap.style.transform = `translate3d(${petX}px, 0px, 0) scaleX(${petDir})`;
+    }
+
+    function triggerJump(extraSpeech = "") {
+      const wrap = document.getElementById("petWrap");
+      isJumping = true;
+      wrap.classList.remove("is-jumping");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-jumping");
+      setTimeout(() => {
+        wrap.classList.remove("is-jumping");
+        isJumping = false;
+      }, 540);
+      if (extraSpeech) {
+        patUntil = Date.now() + 2600;
+        document.getElementById("speech").textContent = extraSpeech;
+      }
     }
 
     function renderBg() {
       const bg = document.getElementById("bgSvg");
-      const baseBg = state.theme === "space" ? "#1e3a6e"
-        : state.theme === "camp" ? "#3b9c8c"
-        : state.theme === "cyber" ? "#5c88c4"
-        : "#3389c6";
+      const mood = getMoodState();
+      const lampGlow = mood === "critical"
+        ? "rgba(196,91,82,0.18)"
+        : mood === "thin"
+        ? "rgba(140,126,114,0.16)"
+        : "rgba(244,199,115,0.28)";
+
+      const wallColor = state.theme === "space" ? "#e9decb"
+        : state.theme === "camp" ? "#eef1e8"
+        : state.theme === "cyber" ? "#f6efe4"
+        : "#f5efe3";
+      const floorColor = state.theme === "space" ? "#b48a63"
+        : state.theme === "camp" ? "#c29b72"
+        : state.theme === "cyber" ? "#d3b596"
+        : "#c99f74";
+      const rugColor = state.theme === "camp" ? "#d5e0d5" : "#e7dac6";
 
       bg.innerHTML = `
         <defs>
-          <linearGradient id="hpGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#60b4e8"/><stop offset="65%" stop-color="${baseBg}"/><stop offset="100%" stop-color="#1b5888"/>
+          <linearGradient id="sunBeam" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stop-color="#fffdf5" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#fffdf5" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <rect width="640" height="372" fill="url(#hpGrad)"/>
-        <!-- 肉球 -->
-        ${pawSvg(72, 54, -20)}${pawSvg(552, 308, 18)}
-        <!-- 右側揉皺紙粉紅雲朵 -->
-        <path d="M490 92 Q524 44 574 68 Q614 48 634 98 Q646 146 595 170 Q540 184 494 156 Z"
-          fill="#f4b8ce" stroke="#fff" stroke-width="3.5" opacity="0.92"/>
-        <!-- 左下角揉皺紙粉紅雲朵 -->
-        <path d="M-12 252 Q24 205 74 228 Q112 212 132 262 Q128 314 76 332 Q20 338 -12 308 Z"
-          fill="#f4b8ce" stroke="#fff" stroke-width="3.5" opacity="0.88"/>
-        <!-- 左側探頭橘狗貼紙 -->
-        <g transform="translate(36,132) rotate(-10)">
-          <circle cx="0" cy="0" r="46" fill="#eb9c63" stroke="#fff" stroke-width="4"/>
-          <ellipse cx="-38" cy="-16" rx="14" ry="24" fill="#c9743c"/>
-          <ellipse cx="38" cy="-16" rx="14" ry="24" fill="#c9743c"/>
-          <circle cx="-14" cy="-6" r="5" fill="#1e293b"/><circle cx="14" cy="-6" r="5" fill="#1e293b"/>
-          <ellipse cx="0" cy="8" rx="7" ry="5" fill="#1e293b"/>
-          <path d="M-10 18 Q0 28 10 18" stroke="#1e293b" stroke-width="3" fill="none"/>
-        </g>
-        <!-- 右上角探頭貓貓貼紙 -->
-        <g transform="translate(528,12) rotate(12)">
-          <circle cx="0" cy="24" r="44" fill="#f8fafc" stroke="#fff" stroke-width="4"/>
-          <path d="M-32 4 L-40 -26 L-8 -10 Z" fill="#64748b"/>
-          <path d="M32 4 L40 -26 L8 -10 Z" fill="#64748b"/>
-          <circle cx="-14" cy="20" r="4.5" fill="#1e293b"/><circle cx="14" cy="20" r="4.5" fill="#1e293b"/>
-          <path d="M-9 32 Q0 40 9 32" stroke="#1e293b" stroke-width="2.8" fill="none"/>
-        </g>
-        <!-- 左下角史納莎貼紙 -->
-        <g transform="translate(152,356)">
-          <circle cx="0" cy="0" r="42" fill="#475569" stroke="#fff" stroke-width="4"/>
-          <ellipse cx="0" cy="14" rx="28" ry="18" fill="#e2e8f0"/>
-          <circle cx="-12" cy="-6" r="4.5" fill="#0f172a"/><circle cx="12" cy="-6" r="4.5" fill="#0f172a"/>
-        </g>
-        <!-- 右下角鬆獅／熊仔貼紙 -->
-        <g transform="translate(572,336) rotate(-8)">
-          <circle cx="0" cy="0" r="46" fill="#d49b6a" stroke="#fff" stroke-width="4"/>
-          <circle cx="-14" cy="-8" r="4.5" fill="#1e293b"/><circle cx="14" cy="-8" r="4.5" fill="#1e293b"/>
-          <ellipse cx="0" cy="8" rx="8" ry="6" fill="#1e293b"/>
-        </g>
+        <rect width="640" height="278" fill="${wallColor}"/>
+        <rect x="380" y="34" width="194" height="154" rx="14" fill="#dfecf2" stroke="#b99c7c" stroke-width="5"/>
+        <line x1="477" y1="34" x2="477" y2="188" stroke="#b99c7c" stroke-width="4"/>
+        <line x1="380" y1="111" x2="574" y2="111" stroke="#b99c7c" stroke-width="4"/>
+        <rect x="366" y="28" width="26" height="166" rx="10" fill="#d8c3a5" opacity="0.88"/>
+        <rect x="562" y="28" width="26" height="166" rx="10" fill="#d8c3a5" opacity="0.88"/>
+        <polygon points="385,188 575,188 640,295 270,295" fill="url(#sunBeam)"/>
+        <rect x="32" y="92" width="118" height="12" rx="4" fill="#b78e66"/>
+        <rect x="46" y="54" width="16" height="38" rx="3" fill="#8aa399"/>
+        <rect x="66" y="60" width="18" height="32" rx="3" fill="#d4a373"/>
+        <rect x="88" y="48" width="16" height="44" rx="3" fill="#c98a7c"/>
+        <circle cx="132" cy="76" r="14" fill="#7ea172"/>
+        <rect x="123" y="82" width="18" height="12" rx="3" fill="#b5835a"/>
+        <ellipse cx="240" cy="185" rx="95" ry="52" fill="${lampGlow}"/>
+        <rect x="0" y="278" width="640" height="94" fill="${floorColor}"/>
+        <line x1="0" y1="278" x2="640" y2="278" stroke="#9e7853" stroke-width="3"/>
+        <ellipse cx="320" cy="322" rx="175" ry="30" fill="${rugColor}" stroke="rgba(44,38,35,0.08)" stroke-width="2"/>
       `;
     }
 
@@ -486,38 +512,40 @@
       const pet = PETS.find(p => p.id === state.pet) || PETS[0];
       const sad = moodKey === "thin" || moodKey === "critical";
       const earSvg = pet.id === "bunny"
-        ? `<ellipse cx="82" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/>
-           <ellipse cx="158" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/>`
+        ? `<ellipse cx="82" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? -24 : -10} 82 45)" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>
+           <ellipse cx="158" cy="${sad ? 66 : 42}" rx="15" ry="40" transform="rotate(${sad ? 24 : 10} 158 45)" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`
         : pet.id === "hamster"
-        ? `<circle cx="72" cy="70" r="16" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/><circle cx="168" cy="70" r="16" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/>`
-        : `<path d="M66 80 Q56 42 94 68 Z" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/><path d="M174 80 Q184 42 146 68 Z" fill="${pet.shade}" stroke="#1e293b" stroke-width="2.5"/>`;
+        ? `<circle cx="72" cy="70" r="16" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/><circle cx="168" cy="70" r="16" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`
+        : `<path d="M66 80 Q56 42 94 68 Z" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/><path d="M174 80 Q184 42 146 68 Z" fill="${pet.shade}" stroke="#2c2623" stroke-width="2.4"/>`;
       const eyes = moodKey === "critical"
-        ? `<path d="M82 106 L104 116 M104 106 L82 116" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-           <path d="M136 106 L158 116 M158 106 L136 116" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>`
-        : `<circle cx="93" cy="110" r="8.5" fill="#1e293b"/><circle cx="95.5" cy="107" r="2.8" fill="#fff"/>
-           <circle cx="147" cy="110" r="8.5" fill="#1e293b"/><circle cx="149.5" cy="107" r="2.8" fill="#fff"/>`;
+        ? `<path d="M82 106 L104 116 M104 106 L82 116" stroke="#2c2623" stroke-width="3.5" stroke-linecap="round"/>
+           <path d="M136 106 L158 116 M158 106 L136 116" stroke="#2c2623" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<circle cx="93" cy="110" r="8.5" fill="#2c2623"/><circle cx="95.5" cy="107" r="2.8" fill="#fff"/>
+           <circle cx="147" cy="110" r="8.5" fill="#2c2623"/><circle cx="149.5" cy="107" r="2.8" fill="#fff"/>`;
       const hatSvg = state.hat === "hat_cap"
-        ? `<path d="M66 74 Q120 34 174 74 Z" fill="#1d6fa5" stroke="#1e293b" stroke-width="2.5"/><rect x="58" y="71" width="124" height="9" rx="4.5" fill="#1e293b"/>`
+        ? `<path d="M66 74 Q120 34 174 74 Z" fill="#5e7d8a" stroke="#2c2623" stroke-width="2.4"/><rect x="58" y="71" width="124" height="9" rx="4.5" fill="#2c2623"/>`
         : state.hat === "hat_visor"
-        ? `<circle cx="93" cy="110" r="17" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="147" cy="110" r="17" fill="none" stroke="#1e293b" stroke-width="3"/><line x1="110" y1="110" x2="130" y2="110" stroke="#1e293b" stroke-width="3"/>`
+        ? `<circle cx="93" cy="110" r="17" fill="none" stroke="#2c2623" stroke-width="3"/><circle cx="147" cy="110" r="17" fill="none" stroke="#2c2623" stroke-width="3"/><line x1="110" y1="110" x2="130" y2="110" stroke="#2c2623" stroke-width="3"/>`
         : state.hat === "hat_badge"
-        ? `<circle cx="152" cy="158" r="11" fill="#f59e0b" stroke="#1e293b" stroke-width="2.5"/>` : "";
+        ? `<circle cx="152" cy="158" r="11" fill="#e6be6a" stroke="#2c2623" stroke-width="2.4"/>` : "";
 
       document.getElementById("petSvg").innerHTML = `
-        <ellipse cx="120" cy="212" rx="64" ry="12" fill="rgba(15,23,42,0.2)"/>
+        <ellipse cx="120" cy="212" rx="64" ry="12" fill="rgba(44,38,35,0.18)"/>
         ${earSvg}
-        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="45" fill="${pet.fur}" stroke="#1e293b" stroke-width="2.8"/>
+        <ellipse cx="120" cy="162" rx="${sad ? 44 : 58}" ry="45" fill="${pet.fur}" stroke="#2c2623" stroke-width="2.6"/>
         <ellipse cx="120" cy="168" rx="${sad ? 24 : 33}" ry="28" fill="${pet.belly}"/>
-        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 55 : 50}" fill="${pet.fur}" stroke="#1e293b" stroke-width="2.8"/>
+        <circle cx="120" cy="114" r="${pet.id === "hamster" ? 55 : 50}" fill="${pet.fur}" stroke="#2c2623" stroke-width="2.6"/>
         <ellipse cx="120" cy="133" rx="24" ry="15" fill="${pet.belly}"/>
-        <circle cx="78" cy="122" r="8" fill="#f472b6" opacity="0.55"/><circle cx="162" cy="122" r="8" fill="#f472b6" opacity="0.55"/>
+        <circle cx="78" cy="122" r="8" fill="#e5989b" opacity="0.55"/><circle cx="162" cy="122" r="8" fill="#e5989b" opacity="0.55"/>
         ${eyes}
-        <circle cx="120" cy="125" r="5.5" fill="#1e293b"/>
-        <path d="M107 139 Q120 ${sad ? 132 : 149} 133 139" stroke="#1e293b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <circle cx="120" cy="125" r="5.5" fill="#2c2623"/>
+        <path d="M107 139 Q120 ${sad ? 132 : 149} 133 139" stroke="#2c2623" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         ${hatSvg}
       `;
       const wrap = document.getElementById("petWrap");
-      wrap.className = `pet-wrap state-${moodKey}`;
+      wrap.classList.remove("state-great", "state-hungry", "state-thin", "state-critical");
+      wrap.classList.add(`state-${moodKey}`);
+      applyPetTransform();
 
       const dirt = document.getElementById("dirtLayer");
       dirt.innerHTML = "";
@@ -566,7 +594,9 @@
         thin: "好耐冇做任務，我都瘦咗一圈。",
         critical: "SOS！快啲破一關領急救糧救我！"
       };
-      document.getElementById("speech").textContent = speechMap[moodKey];
+      if (Date.now() > patUntil) {
+        document.getElementById("speech").textContent = speechMap[moodKey];
+      }
       renderBg();
       renderPet(moodKey);
       renderFoods();
@@ -590,7 +620,7 @@
     let draggingFood = null;
     const ghost = document.getElementById("dragGhost");
     function startDragFood(e, food) {
-      if (state.coins < food.cost) { beep(220, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#be123c"); return; }
+      if (state.coins < food.cost) { beep(220, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#c45b52"); return; }
       draggingFood = food;
       ghost.textContent = food.label.split(" ")[0];
       ghost.style.display = "block";
@@ -610,9 +640,8 @@
         state.mood = Math.min(100, state.mood + 12);
         state.exp += draggingFood.exp;
         beep(660, 0.14, "triangle");
-        spawnFx(`+${draggingFood.hunger} 飽肚`, "#0f766e");
-        document.getElementById("petWrap").classList.add("bounce");
-        setTimeout(() => document.getElementById("petWrap").classList.remove("bounce"), 450);
+        spawnFx(`+${draggingFood.hunger} 飽肚`, "#3b8265");
+        triggerJump("好食！多謝你～");
         renderAll();
       }
       draggingFood = null;
@@ -640,7 +669,7 @@
             if (item.type === "theme") state.theme = item.id.replace("theme_", "");
             if (item.type === "hat") state.hat = item.id.replace("hat_", "");
             beep(780, 0.16, "triangle");
-          } else { beep(210, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#be123c"); }
+          } else { beep(210, 0.15, "sawtooth"); spawnFx("金幣唔夠！", "#c45b52"); }
           renderAll();
         };
         grid.appendChild(btn);
@@ -672,7 +701,8 @@
             state.mood = Math.min(100, state.mood + 10);
             if (getMoodState() === "critical") state.rescueReady = true;
             beep(740, 0.14, "triangle");
-            spawnFx(`+${reward} 🪙`, "#d97706");
+            spawnFx(`+${reward} 🪙`, "#c68b2c");
+            triggerJump("破案成功！好叻呀！");
             document.getElementById("feedback").textContent = `破案成功！獲得 ${reward} 金幣（連擊 ${state.combo}）。`;
             if (!state.evidenceDone && c.evidence) document.getElementById("evidenceBtn").style.display = "inline-block";
             saveState();
@@ -692,7 +722,7 @@
     let scrubMode = false;
     document.getElementById("scrubBtn").onclick = () => {
       scrubMode = !scrubMode;
-      spawnFx(scrubMode ? "喺公仔身上抹幾下！" : "結束沖涼", "#1d6fa5");
+      spawnFx(scrubMode ? "喺公仔身上抹幾下！" : "結束沖涼", "#5e7d8a");
     };
     document.getElementById("petWrap").addEventListener("pointermove", e => {
       if (!scrubMode) return;
@@ -711,30 +741,191 @@
         renderAll();
       }
     });
-    document.getElementById("patBtn").onclick = () => {
-      state.patCount += 1;
+
+    function triggerPat(fromTap = false) {
       const moodKey = getMoodState();
-      if ((moodKey === "thin" || moodKey === "critical") && state.patCount < 3) {
+      if ((moodKey === "thin" || moodKey === "critical") && state.patCount + 1 < 3) {
+        state.patCount += 1;
         beep(280, 0.12, "sawtooth");
-        document.getElementById("speech").textContent = `哼！先摸多 ${3 - state.patCount} 下先肯理你……`;
+        triggerJump(`哼！先摸多 ${3 - state.patCount} 下先肯理你……`);
+        spawnFx("😿 仲未夠", "#c45b52");
+        saveState();
         return;
       }
       state.patCount = 0;
       state.mood = Math.min(100, state.mood + 8);
-      beep(690, 0.1, "sine");
-      spawnFx("❤️ 摸頭", "#be123c");
+      state.exp += 2;
+      beep(740, 0.11, "triangle");
+      spawnFx("❤️ +8 心情", "#c45b52");
+      triggerJump(fromTap ? "俾你摸到好舒服～跳跳下先！" : "收到摸頭！心情升返少少啦～");
+      renderAll();
+    }
+
+    document.getElementById("patBtn").onclick = () => triggerPat(false);
+    document.getElementById("petWrap").addEventListener("click", () => {
+      if (!scrubMode && !ballGameActive) triggerPat(true);
+    });
+
+    document.getElementById("playBtn").onclick = () => {
+      if (getMoodState() === "critical") {
+        beep(240, 0.14, "sawtooth");
+        patUntil = Date.now() + 2400;
+        document.getElementById("speech").textContent = "冇力跑喇……先餵我食啲嘢！";
+        return;
+      }
+      playUntil = Date.now() + 4200;
+      state.mood = Math.min(100, state.mood + 10);
+      state.exp += 6;
+      beep(820, 0.14, "triangle");
+      spawnFx("🎾 跑跑跳跳！", "#3b8265");
+      triggerJump("YA！追住個波跑啦！");
       renderAll();
     };
+
+    let ballGameTimer = null;
+    let ballSpawnTimer = null;
+    let ballScore = 0;
+    let ballGameActive = false;
+
+    function stopBallGame(finished = false) {
+      ballGameActive = false;
+      clearInterval(ballGameTimer);
+      clearInterval(ballSpawnTimer);
+      document.getElementById("gameHud").style.display = "none";
+      document.querySelectorAll(".game-ball").forEach(b => b.remove());
+      playUntil = 0;
+
+      if (finished) {
+        const moodGain = Math.min(28, 10 + ballScore * 3);
+        const expGain = 8 + ballScore * 3;
+        const coinBack = ballScore >= 8 ? 20 : ballScore >= 4 ? 10 : 0;
+        state.mood = Math.min(100, state.mood + moodGain);
+        state.exp += expGain;
+        state.coins += coinBack;
+        patUntil = Date.now() + 3200;
+        document.getElementById("speech").textContent =
+          `接中 ${ballScore} 個波！+${moodGain} 心情${coinBack ? `、回贈 ${coinBack} 🪙` : "！"}`;
+        spawnFx(coinBack ? `🎉 +${coinBack} 🪙` : `⚾ ${ballScore} 中！`, "#c68b2c");
+        renderAll();
+      }
+    }
+
+    document.getElementById("ballGameBtn").onclick = () => {
+      if (ballGameActive) return;
+      if (getMoodState() === "critical") {
+        beep(230, 0.14, "sawtooth");
+        patUntil = Date.now() + 2600;
+        document.getElementById("speech").textContent = "冇力玩波喇……先救我或者餵糧！";
+        return;
+      }
+      if (state.coins < BALL_GAME_COST) {
+        beep(220, 0.15, "sawtooth");
+        spawnFx(`要 ${BALL_GAME_COST} 🪙 先開得！`, "#c45b52");
+        patUntil = Date.now() + 2600;
+        document.getElementById("speech").textContent = "金幣唔夠呀，快啲破一關先！";
+        return;
+      }
+
+      state.coins -= BALL_GAME_COST;
+      ballGameActive = true;
+      ballScore = 0;
+      let leftSec = 12;
+      playUntil = Date.now() + 12500;
+
+      const stage = document.getElementById("stage");
+      const hud = document.getElementById("gameHud");
+      hud.style.display = "block";
+      hud.textContent = `⏱️ ${leftSec}s｜⚾ 0`;
+      patUntil = Date.now() + 12500;
+      document.getElementById("speech").textContent = "快啲篤啲波，我會追住去接！";
+      renderAll();
+
+      const spawnBall = () => {
+        if (!ballGameActive) return;
+        const isGold = Math.random() < 0.22;
+        const ball = document.createElement("div");
+        ball.className = "game-ball";
+        ball.textContent = isGold ? "🥎" : "⚾";
+        ball.style.background = isGold ? "#fde68a" : "#ffffff";
+        ball.style.border = `2px solid ${isGold ? "#d97706" : "#2c2623"}`;
+
+        const xPct = 14 + Math.random() * 72;
+        let y = 36;
+        ball.style.left = xPct + "%";
+        ball.style.top = y + "px";
+
+        const catchBall = () => {
+          if (!ball.isConnected || !ballGameActive) return;
+          ballScore += isGold ? 2 : 1;
+          petX = Math.max(-135, Math.min(135, (xPct - 50) * 2.5));
+          petDir = petX >= 0 ? 1 : -1;
+          applyPetTransform();
+          triggerJump();
+          beep(isGold ? 880 : 680, 0.09, "triangle");
+          spawnFx(isGold ? "+2 ⭐" : "+1 ⚾", "#3b8265");
+          hud.textContent = `⏱️ ${leftSec}s｜⚾ ${ballScore}`;
+          ball.remove();
+        };
+
+        ball.addEventListener("pointerdown", e => { e.stopPropagation(); catchBall(); });
+        stage.appendChild(ball);
+
+        const fall = setInterval(() => {
+          if (!ballGameActive || !ball.isConnected) { clearInterval(fall); return; }
+          y += isGold ? 7.5 : 5.5;
+          ball.style.top = y + "px";
+          if (y > 315) {
+            clearInterval(fall);
+            ball.remove();
+          }
+        }, 35);
+      };
+
+      spawnBall();
+      ballSpawnTimer = setInterval(spawnBall, 750);
+      ballGameTimer = setInterval(() => {
+        leftSec -= 1;
+        hud.textContent = `⏱️ ${Math.max(0, leftSec)}s｜⚾ ${ballScore}`;
+        if (leftSec <= 0) stopBallGame(true);
+      }, 1000);
+    };
+
+    setInterval(() => {
+      const wrap = document.getElementById("petWrap");
+      const moodKey = getMoodState();
+      const playing = Date.now() < playUntil;
+      wrap.classList.toggle("is-running", playing);
+
+      if (moodKey === "critical") {
+        petX = -110;
+        petDir = 1;
+        applyPetTransform();
+        return;
+      }
+
+      const step = playing ? 48 : moodKey === "great" ? 22 : 10;
+      if (Math.random() < (playing ? 0.85 : 0.45)) {
+        petDir = Math.random() < 0.5 ? -1 : 1;
+      }
+      petX = Math.max(-135, Math.min(135, petX + petDir * step));
+      applyPetTransform();
+
+      if (!isJumping && Math.random() < (playing ? 0.55 : 0.18)) {
+        triggerJump();
+        if (playing) spawnFx("✨", "#c68b2c");
+      }
+    }, 850);
+
     document.getElementById("knockBtn").onclick = () => {
       beep(320, 0.12, "square");
-      document.getElementById("speech").textContent = getMoodState() === "great" ? "有人拍門？我準備好接新案！" : "好肚餓呀……快啲做一關賺糧！";
+      triggerJump(getMoodState() === "great" ? "有人拍門？我準備好接新案！" : "好肚餓呀……快啲做一關賺糧！");
     };
     document.getElementById("rescueBtn").onclick = () => {
       state.hunger = Math.max(state.hunger, 65);
       state.mood = Math.max(state.mood, 65);
       state.rescueReady = false;
       beep(820, 0.2, "triangle");
-      spawnFx("🚑 急救成功！", "#0f766e");
+      spawnFx("🚑 急救成功！", "#3b8265");
       renderAll();
     };
     document.getElementById("evidenceBtn").onclick = () => {
@@ -780,7 +971,7 @@
       const b = document.getElementById("customB").value.trim();
       const c = document.getElementById("customC").value.trim();
       const d = document.getElementById("customD").value.trim();
-      if (!passage || !q || !a || !b) { spawnFx("請填寫短文、題目及選項", "#be123c"); return; }
+      if (!passage || !q || !a || !b) { spawnFx("請填寫短文、題目及選項", "#c45b52"); return; }
       const targetLv = state.lv;
       state.customCases[targetLv] = {
         tag: "家長自訂案件", passage, q,
