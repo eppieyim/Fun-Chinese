@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>寵物閱讀小偵探 V3.3｜手繪溫馨版</title>
+  <title>寵物閱讀小偵探 V3.4｜手繪溫馨版</title>
   <style>
     :root {
       --paper: #f4efe6;
@@ -56,7 +56,7 @@
     }
     button:hover { background: #efe8dc; }
     button:active { transform: translateY(2px); }
-    button.active-slot { background: #5e7d8a; color: #fff; border-color: transparent; }
+    button.active-slot, button.active-pet { background: #5e7d8a; color: #fff; border-color: transparent; }
     button.primary { background: var(--accent); color: #fff; border-color: transparent; }
     button.gold-btn { background: #e6be6a; color: #382f2a; border-color: #c68b2c; }
     .grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 14px; }
@@ -65,6 +65,10 @@
       background: rgba(252, 250, 246, 0.96); border: 1px solid var(--line);
       border-radius: 24px; padding: 16px; position: relative; overflow: hidden;
       box-shadow: 0 10px 28px rgba(56, 47, 42, 0.06);
+    }
+    .quick-pets {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-bottom: 10px; font-size: 0.84rem; color: var(--muted); font-family: "Noto Sans TC", sans-serif;
     }
     .stage {
       position: relative; height: 372px; border-radius: 20px; overflow: hidden;
@@ -200,7 +204,7 @@
   <div class="drag-ghost" id="dragGhost">🍖</div>
   <div class="app">
     <header class="hud">
-      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">手繪溫馨 V3.3</span></div>
+      <div class="brand">寵物閱讀小偵探 <span class="brand-tag">手繪溫馨 V3.4</span></div>
       <div class="btns" id="slotBtns">
         <button data-slot="son" class="active-slot">👦 阿仔</button>
         <button data-slot="mom">👩 媽媽</button>
@@ -222,6 +226,15 @@
 
     <div class="grid">
       <section class="panel">
+        <div class="quick-pets" id="quickPets">
+          <span>寵物：</span>
+          <button data-pet="turtle">🐢 烏龜</button>
+          <button data-pet="rabbit">🐇 兔仔</button>
+          <button data-pet="bird">🐦 雀仔</button>
+          <button data-pet="cat">🐱 貓</button>
+          <button data-pet="dog" class="active-pet">🐶 狗</button>
+        </div>
+
         <div class="stage mood-great" id="stage">
           <svg class="bg-svg" id="bgSvg" viewBox="0 0 640 372" preserveAspectRatio="xMidYMid slice"></svg>
           <div class="speech" id="speech">偵探報到！完成閱讀案件，賺金幣幫我買糧啦！</div>
@@ -409,6 +422,15 @@
 
     let state = loadState();
     function saveState() { state.lastTick = Date.now(); localStorage.setItem(getSaveKey(), JSON.stringify(state)); }
+
+    function selectPet(petKey, fromQuick = false) {
+      state.pet = petKey;
+      const names = { turtle: "🐢 烏龜", rabbit: "🐇 兔仔", bird: "🐦 雀仔", cat: "🐱 貓", dog: "🐶 狗" };
+      beep(580, 0.1);
+      triggerJump(`轉咗 ${names[petKey] || petKey} 陪你查案！`);
+      renderAll();
+      if (!fromQuick) spawnFx(`已換 ${names[petKey] || petKey}`, "#5e7d8a");
+    }
 
     function switchSlot(slot) {
       saveState();
@@ -614,23 +636,22 @@
           <path d="M125 153 Q130 167 136 153 Z" fill="#eb8b95"/>
         `;
       } else {
+        // 坐定定圓頭小狗：暖啡毛色、奶油色口鼻同短垂耳，唔再靠側身趴低
         art = `
-          <path d="M72 196 Q48 184 56 164" stroke="#8b9299" stroke-width="10" stroke-linecap="round" fill="none"/>
-          <path d="M76 196 Q130 226 198 202 Q204 176 176 164 L94 162 Z" fill="#9ba2a9" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M162 204 L208 214 Q216 216 214 223 Q204 226 160 218 Z" fill="#ebd6be" stroke="${stroke}" stroke-width="2.8"/>
-          <path d="M84 206 L64 222 Q60 227 68 228 L98 216 Z" fill="#ebd6be" stroke="${stroke}" stroke-width="2.8"/>
-          <ellipse cx="130" cy="128" rx="52" ry="43" fill="#9ba2a9" stroke="${stroke}" stroke-width="3"/>
-          <path d="M86 96 C64 102, 58 136, 68 164 C73 176, 88 176, 94 162 C100 144, 98 118, 94 102 Z" fill="#7d848b" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M77 112 C70 128, 72 148, 79 160" fill="none" stroke="#666d74" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-          <path d="M174 96 C196 102, 202 136, 192 164 C187 176, 172 176, 166 162 C160 144, 162 118, 166 102 Z" fill="#7d848b" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M183 112 C190 128, 188 148, 181 160" fill="none" stroke="#666d74" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-          <path d="M104 146 Q130 130 156 146 Q160 172 130 174 Q100 172 104 146 Z" fill="#f0dec8" stroke="${stroke}" stroke-width="2.6"/>
-          ${faceBase(120)}
-          <ellipse cx="130" cy="138" rx="9.5" ry="6.8" fill="${stroke}"/>
-          <circle cx="127" cy="136" r="2.2" fill="#fffdf9" opacity="0.7"/>
-          <path d="M114 152 Q122 160 130 152 Q138 160 146 152" stroke="${stroke}" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M124 157 Q130 171 137 157 Z" fill="#ef8f99" stroke="${stroke}" stroke-width="2"/>
-          <path d="M118 86 L124 98 M142 86 L136 98" stroke="#747b82" stroke-width="3" stroke-linecap="round"/>
+          <path d="M68 202 Q42 182 56 156" stroke="#c89b6e" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <ellipse cx="130" cy="188" rx="48" ry="37" fill="#d7ac81" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="194" rx="28" ry="24" fill="#f4e6d4"/>
+          <ellipse cx="96" cy="216" rx="16" ry="10" fill="#c89b6e" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="164" cy="216" rx="16" ry="10" fill="#c89b6e" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="126" rx="52" ry="43" fill="#d7ac81" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="78" cy="134" rx="16" ry="32" transform="rotate(14 78 134)" fill="#b98a5d" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="182" cy="134" rx="16" ry="32" transform="rotate(-14 182 134)" fill="#b98a5d" stroke="${stroke}" stroke-width="3"/>
+          <ellipse cx="130" cy="148" rx="24" ry="18" fill="#f4e6d4" stroke="${stroke}" stroke-width="2.5"/>
+          ${faceBase(122)}
+          <ellipse cx="130" cy="139" rx="9" ry="6.5" fill="${stroke}"/>
+          <circle cx="127" cy="137" r="2" fill="#fffdf9" opacity="0.75"/>
+          <path d="M115 152 Q122 159 130 152 Q138 159 145 152" stroke="${stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M125 156 Q130 169 136 156 Z" fill="#ef8f99" stroke="${stroke}" stroke-width="2"/>
         `;
       }
 
@@ -679,6 +700,10 @@
       pill.className = "pill " + (moodKey === "great" ? "ok" : "warn");
       document.getElementById("sosBadge").style.display = moodKey === "critical" ? "block" : "none";
       document.getElementById("rescueBtn").style.display = (state.rescueReady || (state.coins < 20 && moodKey === "critical")) ? "inline-block" : "none";
+
+      document.querySelectorAll("#quickPets [data-pet]").forEach(btn => {
+        btn.classList.toggle("active-pet", btn.dataset.pet === state.pet);
+      });
 
       document.getElementById("stage").className = `stage mood-${moodKey}`;
       document.getElementById("hungerVal").textContent = state.hunger + "%";
@@ -1017,6 +1042,10 @@
         if (playing) spawnFx("✨", "#c68b2c");
       }
     }, 850);
+
+    document.querySelectorAll("#quickPets [data-pet]").forEach(btn => {
+      btn.onclick = () => selectPet(btn.dataset.pet, true);
+    });
 
     document.querySelectorAll("#slotBtns [data-slot]").forEach(btn => {
       btn.onclick = () => switchSlot(btn.dataset.slot);
